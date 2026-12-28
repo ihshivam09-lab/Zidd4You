@@ -1,0 +1,19 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { resolveSubdomainPortfolioRewrite } from "@/lib/subdomain-router";
+
+export function middleware(request: NextRequest) {
+  const host = request.headers.get("host") ?? "";
+  const rewritePath = resolveSubdomainPortfolioRewrite(host, request.nextUrl.pathname);
+
+  if (rewritePath) {
+    const url = request.nextUrl.clone();
+    url.pathname = rewritePath;
+    return NextResponse.rewrite(url);
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};

@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+:root {
+  --bg-base: #09090b;
+  --fg-base: #fafafa;
+  --crimson-alert: #dc2626;
+  --emerald-pass: #10b981;
+}
+
+html,
+body {
+  background-color: var(--bg-base);
+  color: var(--fg-base);
+  font-size: 16px;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+input,
+textarea,
+select {
+  font-size: 16px;
+}

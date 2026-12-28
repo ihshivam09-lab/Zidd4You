@@ -1,0 +1,327 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following top-level collections:
+    //
+    // 1. Collection: users
+    //    Document ID: {userId} (matches request.auth.uid)
+    //    Fields:
+    //      - id: string (required, immutable, == userId)
+    //      - username: string (required, matches ^[a-z0-9_-]{3,30}$)
+    //      - full_name: string (required, 1..100 chars)
+    //      - email: string (required, valid email, <= 254 chars)
+    //      - avatar_url: string | null (optional, valid http/https URL, <= 500 chars)
+    //      - timezone: string (required, 1..64 chars)
+    //      - current_streak: number (required, server-mutated, == 0 on create, immutable by client)
+    //      - longest_streak: number (required, server-mutated, == 0 on create, immutable by client)
+    //      - total_focus_minutes: number (required, server-mutated, == 0 on create, immutable by client)
+    //      - is_paid: bool (required, server-mutated, == false on create, immutable by client)
+    //      - plan: string (required, server-mutated, == 'free' on create, immutable by client)
+    //      - plan_expires_at: timestamp | null (optional, server-mutated, null on create, immutable by client)
+    //      - payment_id: string | null (optional, server-mutated, null on create, immutable by client)
+    //      - order_id: string | null (optional, server-mutated, null on create, immutable by client)
+    //      - payment_gateway: string | null (optional, server-mutated, null on create, immutable by client)
+    //      - paid_at: timestamp | null (optional, server-mutated, null on create, immutable by client)
+    //      - created_at: timestamp (required, immutable)
+    //      - updated_at: timestamp (required)
+    //
+    // 2. Collection: roadmaps (server-managed via firebase-admin)
+    //    Document ID: {roadmapId}
+    //    Fields: id, user_id, skill_slug, skill_title, level, base_days, extended_days,
+    //            total_days, current_day_index, status, started_at, completed_at
+    //
+    // 3. Collection: roadmap_lessons (server-managed via firebase-admin)
+    //    Document ID: {lessonId}
+    //    Fields: id, roadmap_id, user_id, day_index, title, resources, homework_prompt, grading_rubric
+    //
+    // 4. Collection: daily_logs (server-managed via firebase-admin)
+    //    Document ID: {dailyLogId}
+    //    Fields: id, user_id, roadmap_id, lesson_id, log_date, base_study_minutes,
+    //            penalty_minutes, target_study_minutes, completed_study_minutes,
+    //            last_heartbeat_at, focus_violations_count, homework_gate_status, status, created_at
+    //
+    // 5. Collection: penalties (immutable server audit ledger via firebase-admin)
+    //    Document ID: {penaltyId}
+    //    Fields: id, user_id, roadmap_id, source_daily_log_id, target_daily_log_id,
+    //            deficit_minutes, status, created_at, cleared_at
+    //
+    // 6. Collection: homework_submissions (server-managed via firebase-admin)
+    //    Document ID: {submissionId}
+    //    Fields: id, daily_log_id, user_id, lesson_id, submission_type, content, file_url,
+    //            ai_provider, ai_score, ai_feedback, passed, triggered_extension, attempt_number, submitted_at
+    //
+    // 7. Collection: portfolios (server-issued via firebase-admin; owner may toggle visibility & featured projects)
+    //    Document ID: {portfolioId} (standardized to ${userId} for Phase 1 primary portfolio)
+    //    Fields: id, user_id, roadmap_id, username, certificate_code, total_verified_hours,
+    //            longest_streak, avg_ai_score, featured_projects (list <= 20), is_public (bool), issued_at
+    //
+    // 8. Collection: leads (post-mastery CRM; requires verified portfolio at portfolios/$(request.auth.uid))
+    //    Document ID: {leadId}
+    //    Fields:
+    //      - id: string (required, immutable, 1..128 chars)
+    //      - user_id: string (required, immutable, == request.auth.uid)
+    //      - roadmap_id: string (required, immutable, 1..128 chars)
+    //      - business_name: string (required, 1..150 chars)
+    //      - contact_info: map (required, keys only: email, website, social_handle, location)
+    //      - source: string (required, in ['ai_discovery', 'manual', 'inbound'])
+    //      - pipeline_stage: string (required, in ['discovered', 'drafted', 'contacted', 'replied', 'negotiating', 'won', 'lost'])
+    //      - ai_outreach_draft: string | null (optional, <= 5000 chars)
+    //      - ai_static_creative_url: string | null (optional, valid http/https URL, <= 500 chars)
+    //      - notes: string | null (optional, <= 5000 chars)
+    //      - next_follow_up_at: timestamp | null (optional)
+    //      - created_at: timestamp (required, immutable)
+    //      - updated_at: timestamp (required)
+    //
+    // 9. Collection: payments (immutable server audit ledger via firebase-admin)
+    //    Document ID: {eventId}
+    //    Fields: id, user_id, event_id, payment_gateway, payment_id, order_id, plan,
+    //            amount_minor, currency, status, raw_payload, created_at
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwnerByUserId() {
+      return isAuthenticated() && resource.data.user_id == request.auth.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() <= 254 &&
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+             url.size() <= 500 &&
+             (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidOptionalNullableString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string &&
+              data[field].size() >= minLen &&
+              data[field].size() <= maxLen);
+    }
+
+    function hasVerifiedPortfolio() {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/portfolios/$(request.auth.uid));
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUserCore(data, userId) {
+      let allowedFields = [
+        'id', 'username', 'full_name', 'email', 'avatar_url', 'timezone',
+        'current_streak', 'longest_streak', 'total_focus_minutes',
+        'is_paid', 'plan', 'plan_expires_at', 'payment_id', 'order_id',
+        'payment_gateway', 'paid_at', 'created_at', 'updated_at'
+      ];
+      let requiredFields = [
+        'id', 'username', 'full_name', 'email', 'timezone',
+        'current_streak', 'longest_streak', 'total_focus_minutes',
+        'is_paid', 'plan', 'created_at', 'updated_at'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(requiredFields) &&
+             data.id is string &&
+             data.id == userId &&
+             data.username is string &&
+             data.username.matches("^[a-z0-9_-]{3,30}$") &&
+             data.full_name is string &&
+             data.full_name.size() >= 1 &&
+             data.full_name.size() <= 100 &&
+             isValidEmail(data.email) &&
+             (!('avatar_url' in data) || data.avatar_url == null || isValidUrl(data.avatar_url)) &&
+             data.timezone is string &&
+             data.timezone.size() >= 1 &&
+             data.timezone.size() <= 64 &&
+             data.created_at is timestamp &&
+             data.updated_at is timestamp;
+    }
+
+    function isValidUserCreate(data, userId) {
+      return isValidUserCore(data, userId) &&
+             data.current_streak == 0 &&
+             data.longest_streak == 0 &&
+             data.total_focus_minutes == 0 &&
+             data.is_paid == false &&
+             data.plan == 'free' &&
+             (!('plan_expires_at' in data) || data.plan_expires_at == null) &&
+             (!('payment_id' in data) || data.payment_id == null) &&
+             (!('order_id' in data) || data.order_id == null) &&
+             (!('payment_gateway' in data) || data.payment_gateway == null) &&
+             (!('paid_at' in data) || data.paid_at == null);
+    }
+
+    function isValidUserUpdate(data, userId) {
+      let protectedFields = [
+        'id', 'created_at', 'current_streak', 'longest_streak',
+        'total_focus_minutes', 'is_paid', 'plan', 'plan_expires_at',
+        'payment_id', 'order_id', 'payment_gateway', 'paid_at'
+      ];
+      return isValidUserCore(data, userId) &&
+             areImmutableFieldsUnchanged(protectedFields);
+    }
+
+    function isValidPortfolioUpdate(data) {
+      let allowedFields = [
+        'id', 'user_id', 'roadmap_id', 'username', 'certificate_code',
+        'total_verified_hours', 'longest_streak', 'avg_ai_score',
+        'featured_projects', 'is_public', 'issued_at'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['is_public', 'featured_projects']) &&
+             data.is_public is bool &&
+             data.featured_projects is list &&
+             data.featured_projects.size() <= 20;
+    }
+
+    function isValidContactInfo(contactInfo) {
+      return contactInfo is map &&
+             contactInfo.keys().hasOnly(['email', 'website', 'social_handle', 'location']) &&
+             (!('email' in contactInfo) || contactInfo.email == null || isValidEmail(contactInfo.email)) &&
+             (!('website' in contactInfo) || contactInfo.website == null || isValidUrl(contactInfo.website)) &&
+             isValidOptionalNullableString(contactInfo, 'social_handle', 0, 100) &&
+             isValidOptionalNullableString(contactInfo, 'location', 0, 150);
+    }
+
+    function isValidLead(data) {
+      let allowedFields = [
+        'id', 'user_id', 'roadmap_id', 'business_name', 'contact_info',
+        'source', 'pipeline_stage', 'ai_outreach_draft',
+        'ai_static_creative_url', 'notes', 'next_follow_up_at',
+        'created_at', 'updated_at'
+      ];
+      let requiredFields = [
+        'id', 'user_id', 'roadmap_id', 'business_name', 'contact_info',
+        'source', 'pipeline_stage', 'created_at', 'updated_at'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(requiredFields) &&
+             data.id is string &&
+             data.id.size() >= 1 &&
+             data.id.size() <= 128 &&
+             data.user_id is string &&
+             data.user_id == request.auth.uid &&
+             data.roadmap_id is string &&
+             data.roadmap_id.size() >= 1 &&
+             data.roadmap_id.size() <= 128 &&
+             data.business_name is string &&
+             data.business_name.size() >= 1 &&
+             data.business_name.size() <= 150 &&
+             isValidContactInfo(data.contact_info) &&
+             data.source in ['ai_discovery', 'manual', 'inbound'] &&
+             data.pipeline_stage in ['discovered', 'drafted', 'contacted', 'replied', 'negotiating', 'won', 'lost'] &&
+             isValidOptionalNullableString(data, 'ai_outreach_draft', 0, 5000) &&
+             (!('ai_static_creative_url' in data) || data.ai_static_creative_url == null || isValidUrl(data.ai_static_creative_url)) &&
+             isValidOptionalNullableString(data, 'notes', 0, 5000) &&
+             (!('next_follow_up_at' in data) || data.next_follow_up_at == null || data.next_follow_up_at is timestamp) &&
+             data.created_at is timestamp &&
+             data.updated_at is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Default Deny at Root
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Users Collection
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserCreate(request.resource.data, userId);
+      allow update: if isOwner(userId) && isValidUserUpdate(request.resource.data, userId);
+      allow delete: if false;
+    }
+
+    // 3. Roadmaps Collection (server-managed via firebase-admin)
+    match /roadmaps/{roadmapId} {
+      allow read: if isDocOwnerByUserId();
+      allow create, update, delete: if false;
+    }
+
+    // 4. Roadmap Lessons Collection (server-managed via firebase-admin)
+    match /roadmap_lessons/{lessonId} {
+      allow read: if isDocOwnerByUserId();
+      allow write: if false;
+    }
+
+    // 5. Daily Logs Collection (server-managed via firebase-admin)
+    match /daily_logs/{dailyLogId} {
+      allow read: if isDocOwnerByUserId();
+      allow write: if false;
+    }
+
+    // 6. Penalties Collection (immutable server audit ledger)
+    match /penalties/{penaltyId} {
+      allow read: if isDocOwnerByUserId();
+      allow write: if false;
+    }
+
+    // 7. Homework Submissions Collection (server-managed via firebase-admin)
+    match /homework_submissions/{submissionId} {
+      allow read: if isDocOwnerByUserId();
+      allow write: if false;
+    }
+
+    // 8. Payments Collection (immutable server audit ledger)
+    match /payments/{eventId} {
+      allow read: if isDocOwnerByUserId();
+      allow write: if false;
+    }
+
+    // 9. Portfolios Collection (standardized doc ID: ${userId})
+    match /portfolios/{portfolioId} {
+      allow read: if resource.data.is_public == true || isDocOwnerByUserId();
+      allow create, delete: if false;
+      allow update: if isDocOwnerByUserId() && isValidPortfolioUpdate(request.resource.data);
+    }
+
+    // 10. Leads Collection (Post-Mastery Gate: requires verified portfolio)
+    match /leads/{leadId} {
+      allow read: if isDocOwnerByUserId() && hasVerifiedPortfolio();
+      allow create: if hasVerifiedPortfolio() && isValidLead(request.resource.data);
+      allow update: if isDocOwnerByUserId() &&
+                       hasVerifiedPortfolio() &&
+                       areImmutableFieldsUnchanged(['id', 'user_id', 'roadmap_id', 'created_at']) &&
+                       isValidLead(request.resource.data);
+      allow delete: if isDocOwnerByUserId() && hasVerifiedPortfolio();
+    }
+  }
+}
