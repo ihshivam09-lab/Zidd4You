@@ -95,7 +95,6 @@ export default function HomeworkGatePage() {
     void load();
   }, [router]);
 
-  // 10-minute verification countdown
   useEffect(() => {
     if (result) return;
     const timer = setInterval(() => {
@@ -104,7 +103,6 @@ export default function HomeworkGatePage() {
     return () => clearInterval(timer);
   }, [result]);
 
-  // GSAP entrance for score breakdown card
   useEffect(() => {
     if (result && resultCardRef.current) {
       gsap.fromTo(
@@ -167,7 +165,7 @@ export default function HomeworkGatePage() {
   if (!ctx) {
     return (
       <AppShell>
-        <section className="mx-auto max-w-3xl px-4 py-16 text-center text-[#A3B8AE]">
+        <section className="mx-auto max-w-3xl px-4 py-16 text-center text-[#5A5E72]">
           Loading 10-minute Verification Gate...
         </section>
       </AppShell>
@@ -181,210 +179,210 @@ export default function HomeworkGatePage() {
   return (
     <AppShell>
       <section className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <Link
-        href="/dashboard"
-        className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-zinc-400 hover:text-white"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Back to Dashboard
-      </Link>
+        <Link
+          href="/dashboard"
+          className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#5A5E72] hover:text-[#6D5DFB]"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Back to Dashboard
+        </Link>
 
-      <div className="mt-4 rounded-3xl border border-zinc-800 bg-zinc-950 p-6 sm:p-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-red-400">
-              50% Mastery Gate
-            </p>
-            <h1 className="mt-1 text-2xl font-black text-white">{ctx.lessonTitle}</h1>
-          </div>
-          <div className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-zinc-800 bg-[#09090B] px-4 text-sm font-bold text-zinc-200">
-            <Clock className="h-4 w-4 text-red-500" aria-hidden="true" />
-            {mins}:{secs}
-          </div>
-        </div>
-
-        <p className="mt-4 rounded-2xl border border-zinc-800 bg-[#09090B] p-4 text-sm leading-relaxed text-zinc-300">
-          {ctx.homeworkPrompt}
-        </p>
-
-        {studyLocked && (
-          <div
-            role="alert"
-            className="mt-5 rounded-2xl border border-red-600/50 bg-red-600/10 p-4 text-sm text-red-300"
-          >
-            Focus Lock incomplete ({ctx.completedMinutes}/{ctx.targetMinutes} min). Complete your
-            daily study session in{" "}
-            <Link href={`/focus/${ctx.dailyLogId}`} className="font-bold underline">
-              Focus Lock
-            </Link>{" "}
-            before submitting homework.
-          </div>
-        )}
-
-        {error && (
-          <div
-            role="alert"
-            className="mt-5 rounded-2xl border border-red-600/50 bg-red-600/10 p-4 text-sm text-red-300"
-          >
-            {error}
-          </div>
-        )}
-
-        {result ? (
-          <div
-            ref={resultCardRef}
-            className={`mt-6 rounded-3xl border p-6 ${
-              result.gate.passed
-                ? "border-emerald-500/60 bg-emerald-500/10"
-                : "border-red-600/60 bg-red-600/10"
-            }`}
-          >
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-2.5">
-                {result.gate.passed ? (
-                  <CheckCircle2 className="h-6 w-6 text-emerald-400" aria-hidden="true" />
-                ) : (
-                  <AlertTriangle className="h-6 w-6 text-red-400" aria-hidden="true" />
-                )}
-                <h2 className="text-lg font-black text-white">
-                  {result.gate.passed
-                    ? "Mastery Gate Passed"
-                    : "Below 50% — +1 Day Added & Lesson Re-Assigned"}
-                </h2>
-              </div>
-              <span
-                className={`text-2xl font-black ${
-                  result.gate.passed ? "text-emerald-400" : "text-red-400"
-                }`}
-              >
-                {result.score}%
-              </span>
+        <div className="zidd-card mt-4 rounded-3xl p-6 sm:p-8">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-[#6D5DFB]">
+                50% Mastery Gate
+              </p>
+              <h1 className="mt-1 text-2xl font-black text-[#14151F]">{ctx.lessonTitle}</h1>
             </div>
+            <div className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#6D5DFB]/15 bg-[#EFEDFF] px-4 text-sm font-bold text-[#6D5DFB]">
+              <Clock className="h-4 w-4" aria-hidden="true" />
+              {mins}:{secs}
+            </div>
+          </div>
 
-            <p className="mt-3 text-sm text-zinc-200">{result.feedback.summary}</p>
-            <p className="mt-2 text-xs text-zinc-400">
-              Evaluated by: <span className="font-semibold">{result.provider}</span> • Total
-              Roadmap Duration: <span className="font-semibold">{result.gate.newTotalDays} days</span>
-            </p>
+          <p className="mt-4 rounded-2xl border border-[#6D5DFB]/12 bg-[#F8F7FF] p-4 text-sm leading-relaxed text-[#5A5E72]">
+            {ctx.homeworkPrompt}
+          </p>
 
-            {result.feedback.strengths.length > 0 && (
-              <div className="mt-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                  Strengths
-                </h3>
-                <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-zinc-300">
-                  {result.feedback.strengths.map((s, i) => (
-                    <li key={i}>{s}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
+          {studyLocked && (
+            <div
+              role="alert"
+              className="mt-5 rounded-2xl border border-[#EF4444]/30 bg-red-50 p-4 text-sm text-[#EF4444]"
+            >
+              Focus Lock incomplete ({ctx.completedMinutes}/{ctx.targetMinutes} min). Complete your
+              daily study session in{" "}
+              <Link href={`/focus/${ctx.dailyLogId}`} className="font-bold underline">
+                Focus Lock
+              </Link>{" "}
+              before submitting homework.
+            </div>
+          )}
 
-            {result.feedback.improvements.length > 0 && (
-              <div className="mt-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-red-400">
-                  Improvements Required
-                </h3>
-                <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-zinc-300">
-                  {result.feedback.improvements.map((imp, i) => (
-                    <li key={i}>{imp}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
+          {error && (
+            <div
+              role="alert"
+              className="mt-5 rounded-2xl border border-[#EF4444]/30 bg-red-50 p-4 text-sm text-[#EF4444]"
+            >
+              {error}
+            </div>
+          )}
 
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                href="/roadmap"
-                className="inline-flex min-h-[44px] items-center rounded-2xl bg-zinc-100 px-5 text-sm font-bold text-zinc-950 hover:bg-white"
-              >
-                View Updated Roadmap
-              </Link>
-              {!result.gate.passed && (
-                <button
-                  type="button"
-                  onClick={() => setResult(null)}
-                  className="inline-flex min-h-[44px] items-center rounded-2xl border border-red-500 px-5 text-sm font-bold text-red-300 hover:bg-red-600/20"
+          {result ? (
+            <div
+              ref={resultCardRef}
+              className={`mt-6 rounded-3xl border p-6 ${
+                result.gate.passed
+                  ? "border-[#10B981]/40 bg-emerald-50"
+                  : "border-[#EF4444]/40 bg-red-50"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5">
+                  {result.gate.passed ? (
+                    <CheckCircle2 className="h-6 w-6 text-[#10B981]" aria-hidden="true" />
+                  ) : (
+                    <AlertTriangle className="h-6 w-6 text-[#EF4444]" aria-hidden="true" />
+                  )}
+                  <h2 className="text-lg font-black text-[#14151F]">
+                    {result.gate.passed
+                      ? "Mastery Gate Passed"
+                      : "Below 50% — +1 Day Added & Lesson Re-Assigned"}
+                  </h2>
+                </div>
+                <span
+                  className={`text-2xl font-black ${
+                    result.gate.passed ? "text-[#10B981]" : "text-[#EF4444]"
+                  }`}
                 >
-                  Retry Submission
-                </button>
-              )}
-            </div>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              {SUBMISSION_TYPES.map((item) => {
-                const Icon = item.icon;
-                const active = submissionType === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setSubmissionType(item.id)}
-                    className={`flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border px-3 text-xs font-semibold transition ${
-                      active
-                        ? "border-red-600 bg-red-600/15 text-white"
-                        : "border-zinc-800 bg-[#09090B] text-zinc-400 hover:border-zinc-700"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+                  {result.score}%
+                </span>
+              </div>
 
-            {submissionType === "file" && (
+              <p className="mt-3 text-sm text-[#5A5E72]">{result.feedback.summary}</p>
+              <p className="mt-2 text-xs text-[#5A5E72]">
+                Evaluated by: <span className="font-semibold text-[#14151F]">{result.provider}</span> • Total
+                Roadmap Duration: <span className="font-semibold text-[#14151F]">{result.gate.newTotalDays} days</span>
+              </p>
+
+              {result.feedback.strengths.length > 0 && (
+                <div className="mt-4">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#10B981]">
+                    Strengths
+                  </h3>
+                  <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-[#14151F]">
+                    {result.feedback.strengths.map((s, i) => (
+                      <li key={i}>{s}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {result.feedback.improvements.length > 0 && (
+                <div className="mt-4">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#EF4444]">
+                    Improvements Required
+                  </h3>
+                  <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-[#14151F]">
+                    {result.feedback.improvements.map((imp, i) => (
+                      <li key={i}>{imp}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link
+                  href="/roadmap"
+                  className="inline-flex min-h-[44px] items-center rounded-full bg-[#6D5DFB] px-5 text-sm font-bold text-white hover:bg-[#5848E5]"
+                >
+                  View Updated Roadmap
+                </Link>
+                {!result.gate.passed && (
+                  <button
+                    type="button"
+                    onClick={() => setResult(null)}
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-[#EF4444] px-5 text-sm font-bold text-[#EF4444] hover:bg-red-100"
+                  >
+                    Retry Submission
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {SUBMISSION_TYPES.map((item) => {
+                  const Icon = item.icon;
+                  const active = submissionType === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setSubmissionType(item.id)}
+                      className={`flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border px-3 text-xs font-semibold transition ${
+                        active
+                          ? "border-[#6D5DFB] bg-[#EFEDFF] text-[#6D5DFB]"
+                          : "border-[#6D5DFB]/15 bg-[#F8F7FF] text-[#5A5E72] hover:border-[#6D5DFB]/40"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {submissionType === "file" && (
+                <div>
+                  <label htmlFor="hwFile" className="block text-sm font-semibold text-[#14151F]">
+                    Upload Screenshot / Diagram / File (Inspected via Sarvam Vision)
+                  </label>
+                  <input
+                    id="hwFile"
+                    type="file"
+                    accept="image/*,.pdf,.txt,.md"
+                    onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
+                    className="mt-2 block w-full rounded-2xl border border-[#6D5DFB]/20 bg-[#F8F7FF] p-3 text-base text-[#14151F]"
+                  />
+                </div>
+              )}
+
               <div>
-                <label htmlFor="hwFile" className="block text-sm font-medium text-zinc-300">
-                  Upload Screenshot / Diagram / File (Inspected via Sarvam Vision)
+                <label htmlFor="hwContent" className="block text-sm font-semibold text-[#14151F]">
+                  {submissionType === "link"
+                    ? "GitHub / Live URL"
+                    : submissionType === "file"
+                      ? "Notes / Context (optional)"
+                      : "Your Practical Submission"}
                 </label>
-                <input
-                  id="hwFile"
-                  type="file"
-                  accept="image/*,.pdf,.txt,.md"
-                  onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-                  className="mt-2 block w-full rounded-2xl border border-zinc-800 bg-[#09090B] p-3 text-base text-zinc-300"
+                <textarea
+                  id="hwContent"
+                  rows={6}
+                  required={submissionType !== "file"}
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  placeholder={
+                    submissionType === "link"
+                      ? "https://github.com/username/project"
+                      : "Paste your code, architecture notes, or practical explanation..."
+                  }
+                  className="mt-2 w-full rounded-2xl border border-[#6D5DFB]/20 bg-[#F8F7FF] p-4 text-base text-[#14151F] outline-none focus:border-[#6D5DFB]"
                 />
               </div>
-            )}
 
-            <div>
-              <label htmlFor="hwContent" className="block text-sm font-medium text-zinc-300">
-                {submissionType === "link"
-                  ? "GitHub / Live URL"
-                  : submissionType === "file"
-                    ? "Notes / Context (optional)"
-                    : "Your Practical Submission"}
-              </label>
-              <textarea
-                id="hwContent"
-                rows={6}
-                required={submissionType !== "file"}
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder={
-                  submissionType === "link"
-                    ? "https://github.com/username/project"
-                    : "Paste your code, architecture notes, or practical explanation..."
-                }
-                className="mt-2 w-full rounded-2xl border border-zinc-800 bg-[#09090B] p-4 text-base text-white outline-none focus:border-red-600"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting || studyLocked}
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-red-600 px-6 text-base font-bold text-white transition hover:bg-red-500 disabled:opacity-50"
-            >
-              <Send className="h-4 w-4" aria-hidden="true" />
-              {submitting ? "AI Evaluating Submission..." : "Submit for 50% Mastery Gate"}
-            </button>
-          </form>
-        )}
-      </div>
-    </section>
+              <button
+                type="submit"
+                disabled={submitting || studyLocked}
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#6D5DFB] px-6 text-base font-bold text-white shadow-lg shadow-[#6D5DFB]/25 transition hover:bg-[#5848E5] disabled:opacity-50"
+              >
+                <Send className="h-4 w-4" aria-hidden="true" />
+                {submitting ? "AI Evaluating Submission..." : "Submit for 50% Mastery Gate"}
+              </button>
+            </form>
+          )}
+        </div>
+      </section>
     </AppShell>
   );
 }

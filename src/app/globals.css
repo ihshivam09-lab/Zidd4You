@@ -1,15 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --bg-base: #071710;
-  --fg-base: #f8f7f4;
-  --gold-accent: #d4af37;
-  --crimson-alert: #dc2626;
+  --bg-base: #f8f7ff;
+  --fg-base: #14151f;
+  --fg-muted: #5a5e72;
+  --brand-primary: #6d5dfb;
+  --brand-hover: #5848e5;
+  --brand-soft: #efedff;
   --emerald-pass: #10b981;
+  --coral-alert: #ef4444;
 }
 
 html,
 body {
+  background: radial-gradient(ellipse at 50% 0%, #e4e0ff 0%, #f4f2ff 48%, #ffffff 100%);
   background-color: var(--bg-base);
   color: var(--fg-base);
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -22,4 +26,10 @@ input,
 textarea,
 select {
   font-size: 16px;
+}
+
+.zidd-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(109, 93, 251, 0.12);
+  box-shadow: 0 20px 50px -15px rgba(91, 75, 235, 0.12);
 }

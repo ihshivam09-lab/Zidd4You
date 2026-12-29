@@ -3,6 +3,7 @@
 import { CheckCircle2, Flame, ShieldAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { ZiddLogoMark } from "@/components/landing/ZiddLogoMark";
 import { getGuestHeaders } from "@/lib/guest-session";
 import { SKILL_CATALOG } from "@/lib/roadmap-generator";
 import type { ProficiencyLevel } from "@/types/database";
@@ -26,9 +27,9 @@ export default function OnboardingPage() {
 
   useEffect(() => {
     try {
-      setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
+      setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata");
     } catch {
-      setTimezone("UTC");
+      setTimezone("Asia/Kolkata");
     }
   }, []);
 
@@ -73,16 +74,14 @@ export default function OnboardingPage() {
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <div className="rounded-3xl border border-zinc-800 bg-zinc-950 p-6 sm:p-10">
+      <div className="zidd-card rounded-3xl p-6 sm:p-10">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-600/60 bg-red-600/15 text-xs font-black tracking-widest text-red-500">
-            Z4U
-          </span>
+          <ZiddLogoMark size={40} />
           <div>
-            <h1 className="text-2xl font-black text-white sm:text-3xl">
+            <h1 className="text-2xl font-black text-[#14151F] sm:text-3xl">
               Lock In Your Skill Roadmap
             </h1>
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-[#5A5E72]">
               Minimum 1 hour/day Focus Lock + 10-minute AI Mastery Gate.
             </p>
           </div>
@@ -91,7 +90,7 @@ export default function OnboardingPage() {
         {error && (
           <div
             role="alert"
-            className="mt-6 rounded-2xl border border-red-600/50 bg-red-600/10 px-4 py-3 text-sm text-red-300"
+            className="mt-6 rounded-2xl border border-[#EF4444]/30 bg-red-50 px-4 py-3 text-sm text-[#EF4444]"
           >
             {error}
           </div>
@@ -100,7 +99,7 @@ export default function OnboardingPage() {
         <form onSubmit={handleSubmit} className="mt-8 space-y-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="fullName" className="block text-sm font-medium text-zinc-300">
+              <label htmlFor="fullName" className="block text-sm font-semibold text-[#14151F]">
                 Full Name (Certificate Name)
               </label>
               <input
@@ -110,12 +109,12 @@ export default function OnboardingPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Shivam Kumar"
-                className="mt-1.5 min-h-[44px] w-full rounded-2xl border border-zinc-800 bg-[#09090B] px-4 text-base text-white outline-none focus:border-red-600"
+                className="mt-1.5 min-h-[44px] w-full rounded-2xl border border-[#6D5DFB]/20 bg-[#F8F7FF] px-4 text-base text-[#14151F] outline-none focus:border-[#6D5DFB]"
               />
             </div>
 
             <div>
-              <label htmlFor="username" className="block text-sm font-medium text-zinc-300">
+              <label htmlFor="username" className="block text-sm font-semibold text-[#14151F]">
                 Public Portfolio Handle
               </label>
               <input
@@ -125,14 +124,14 @@ export default function OnboardingPage() {
                 pattern="^[a-z0-9_-]{3,30}$"
                 value={username}
                 onChange={(e) => setUsername(e.target.value.toLowerCase())}
-                placeholder="shivam_dev"
-                className="mt-1.5 min-h-[44px] w-full rounded-2xl border border-zinc-800 bg-[#09090B] px-4 text-base text-white outline-none focus:border-red-600"
+                placeholder="shivam"
+                className="mt-1.5 min-h-[44px] w-full rounded-2xl border border-[#6D5DFB]/20 bg-[#F8F7FF] px-4 text-base text-[#14151F] outline-none focus:border-[#6D5DFB]"
               />
             </div>
           </div>
 
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#5A5E72]">
               1. Select Target Skill
             </h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -145,12 +144,12 @@ export default function OnboardingPage() {
                     onClick={() => setSkillSlug(skill.slug)}
                     className={`min-h-[72px] rounded-2xl border p-4 text-left transition ${
                       selected
-                        ? "border-red-600 bg-red-600/10"
-                        : "border-zinc-800 bg-[#09090B] hover:border-zinc-700"
+                        ? "border-[#6D5DFB] bg-[#EFEDFF]"
+                        : "border-[#6D5DFB]/15 bg-[#F8F7FF] hover:border-[#6D5DFB]/40"
                     }`}
                   >
-                    <p className="font-bold text-white">{skill.title}</p>
-                    <p className="mt-1 text-xs text-zinc-400">{skill.tagline}</p>
+                    <p className="font-bold text-[#14151F]">{skill.title}</p>
+                    <p className="mt-1 text-xs text-[#5A5E72]">{skill.tagline}</p>
                   </button>
                 );
               })}
@@ -158,7 +157,7 @@ export default function OnboardingPage() {
           </div>
 
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#5A5E72]">
               2. Select Proficiency Track
             </h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -171,37 +170,37 @@ export default function OnboardingPage() {
                     onClick={() => setLevel(item.id)}
                     className={`min-h-[84px] rounded-2xl border p-4 text-left transition ${
                       selected
-                        ? "border-emerald-500 bg-emerald-500/10"
-                        : "border-zinc-800 bg-[#09090B] hover:border-zinc-700"
+                        ? "border-[#10B981] bg-emerald-50"
+                        : "border-[#6D5DFB]/15 bg-[#F8F7FF] hover:border-[#6D5DFB]/40"
                     }`}
                   >
-                    <p className="text-base font-bold text-white">{item.label}</p>
-                    <p className="mt-0.5 text-sm font-semibold text-emerald-400">
+                    <p className="text-base font-bold text-[#14151F]">{item.label}</p>
+                    <p className="mt-0.5 text-sm font-semibold text-[#10B981]">
                       {item.days} Days
                     </p>
-                    <p className="mt-1 text-xs text-zinc-400">{item.desc}</p>
+                    <p className="mt-1 text-xs text-[#5A5E72]">{item.desc}</p>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-red-600/30 bg-red-600/5 p-4">
+          <div className="rounded-2xl border border-[#EF4444]/25 bg-red-50/70 p-4">
             <label className="flex cursor-pointer items-start gap-3">
               <input
                 type="checkbox"
                 checked={pledged}
                 onChange={(e) => setPledged(e.target.checked)}
-                className="mt-1 h-5 w-5 accent-red-600"
+                className="mt-1 h-5 w-5 accent-[#6D5DFB]"
               />
-              <span className="text-sm leading-relaxed text-zinc-300">
-                <strong className="inline-flex items-center gap-1.5 text-red-400">
+              <span className="text-sm leading-relaxed text-[#5A5E72]">
+                <strong className="inline-flex items-center gap-1.5 text-[#EF4444]">
                   <ShieldAlert className="h-4 w-4" aria-hidden="true" />
                   Zero-Skip &amp; Penalty Pledge:
                 </strong>{" "}
                 I commit to at least 1 hour/day in Focus Lock. Missed hours stack 1:1 onto tomorrow,
                 and scoring below 50% on homework adds +1 day to my roadmap. (Timezone:{" "}
-                <code className="text-zinc-200">{timezone}</code>)
+                <code className="font-semibold text-[#14151F]">{timezone}</code>)
               </span>
             </label>
           </div>
@@ -209,7 +208,7 @@ export default function OnboardingPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-red-600 px-6 text-base font-bold text-white transition hover:bg-red-500 disabled:opacity-50"
+            className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#6D5DFB] px-6 text-base font-bold text-white shadow-lg shadow-[#6D5DFB]/25 transition hover:bg-[#5848E5] disabled:opacity-50"
           >
             {submitting ? (
               "Generating Roadmap..."

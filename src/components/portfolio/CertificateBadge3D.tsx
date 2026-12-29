@@ -86,9 +86,9 @@ export function CertificateBadge3D({ certificateCode }: { certificateCode: strin
       <div
         ref={containerRef}
         aria-label={`3D Verified Mastery Seal for ${certificateCode}`}
-        className="h-40 w-40 rounded-3xl border border-emerald-500/30 bg-[#09090B]/80"
+        className="h-40 w-40 rounded-3xl border border-[#6D5DFB]/20 bg-[#EFEDFF]"
       />
-      <p className="mt-2 font-mono text-xs font-semibold tracking-wider text-emerald-400">
+      <p className="mt-2 font-mono text-xs font-bold tracking-wider text-[#6D5DFB]">
         {certificateCode}
       </p>
     </div>

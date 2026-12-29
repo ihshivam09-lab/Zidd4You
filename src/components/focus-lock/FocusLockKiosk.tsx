@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ZiddLogoMark } from "@/components/landing/ZiddLogoMark";
 import { parseYouTubeVideoId } from "@/lib/focus-session";
 import { getGuestHeaders } from "@/lib/guest-session";
 import type { CuratedResource } from "@/lib/roadmap-generator";
@@ -51,7 +52,6 @@ export function FocusLockKiosk({
   const pct = Math.min(100, Math.round((completedMinutes / Math.max(1, targetStudyMinutes)) * 100));
   const isCompleted = completedMinutes >= targetStudyMinutes;
 
-  // GSAP smooth progress animation
   useEffect(() => {
     if (progressBarRef.current) {
       gsap.to(progressBarRef.current, {
@@ -62,7 +62,6 @@ export function FocusLockKiosk({
     }
   }, [pct]);
 
-  // Track user input for idle detection
   useEffect(() => {
     const bump = () => {
       lastInputRef.current = Date.now();
@@ -79,7 +78,6 @@ export function FocusLockKiosk({
     };
   }, []);
 
-  // Fullscreen + Visibility listeners
   useEffect(() => {
     const onFsChange = () => {
       const fs = Boolean(document.fullscreenElement);
@@ -142,7 +140,6 @@ export function FocusLockKiosk({
     }
   }, [dailyLogId, isCompleted, isVideoPlaying, sessionActive]);
 
-  // 30-second server-authoritative heartbeat loop
   useEffect(() => {
     if (!sessionActive || isCompleted) return;
     const interval = setInterval(() => {
@@ -165,26 +162,25 @@ export function FocusLockKiosk({
   }
 
   return (
-    <div className="min-h-screen bg-[#071710] px-4 py-6 text-[#F8F7F4] sm:px-8">
-      {/* Blocking overlay if session started but fullscreen exited or tab hidden */}
+    <div className="min-h-screen bg-[#F8F7FF] px-4 py-6 text-[#14151F] sm:px-8">
       {sessionActive && (!isFullscreen || !isTabVisible) && !isCompleted && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#09090B]/95 p-6 text-center backdrop-blur-md"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F8F7FF]/95 p-6 text-center backdrop-blur-md"
         >
-          <AlertOctagon className="h-14 w-14 text-red-500" aria-hidden="true" />
-          <h2 className="mt-4 text-2xl font-black text-white sm:text-3xl">
+          <AlertOctagon className="h-14 w-14 text-[#EF4444]" aria-hidden="true" />
+          <h2 className="mt-4 text-2xl font-black text-[#14151F] sm:text-3xl">
             Locked by Zidd4You
           </h2>
-          <p className="mt-2 max-w-md text-sm text-zinc-300">
+          <p className="mt-2 max-w-md text-sm text-[#5A5E72]">
             Distraction detected. Your timer is paused and a focus violation has been logged.
             Return to fullscreen to resume your session.
           </p>
           <button
             type="button"
             onClick={enterFullscreenLock}
-            className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-red-600 px-6 text-base font-bold text-white hover:bg-red-500"
+            className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#EF4444] px-6 text-base font-bold text-white shadow-lg hover:bg-red-600"
           >
             <Maximize2 className="h-4 w-4" aria-hidden="true" />
             Return to Fullscreen Lock
@@ -193,28 +189,25 @@ export function FocusLockKiosk({
       )}
 
       <div className="mx-auto max-w-6xl">
-        {/* Top Focus Bar */}
-        <div className="flex flex-col gap-4 rounded-3xl border border-[#D4AF37]/20 bg-[#0F2E20] p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="zidd-card flex flex-col gap-4 rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-600/60 bg-red-600/15 text-xs font-black tracking-widest text-red-500">
-              Z4U
-            </span>
+            <ZiddLogoMark size={38} />
             <div>
-              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-red-400">
+              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#6D5DFB]">
                 <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                 Locked by Zidd4You
               </p>
-              <h1 className="text-lg font-bold text-white sm:text-xl">{lessonTitle}</h1>
+              <h1 className="text-lg font-bold text-[#14151F] sm:text-xl">{lessonTitle}</h1>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-xl border border-zinc-800 bg-[#09090B] px-3 py-2 text-xs font-semibold text-zinc-300">
-              Violations: <strong className="text-red-400">{violations}</strong>
+            <span className="rounded-xl border border-[#EF4444]/20 bg-red-50 px-3 py-2 text-xs font-semibold text-[#5A5E72]">
+              Violations: <strong className="text-[#EF4444]">{violations}</strong>
             </span>
-            <span className="rounded-xl border border-zinc-800 bg-[#09090B] px-3 py-2 text-xs font-semibold text-zinc-300">
+            <span className="rounded-xl border border-[#10B981]/20 bg-emerald-50 px-3 py-2 text-xs font-semibold text-[#5A5E72]">
               Verified:{" "}
-              <strong className="text-emerald-400">
+              <strong className="text-[#10B981]">
                 {completedMinutes} / {targetStudyMinutes} min
               </strong>
             </span>
@@ -222,7 +215,7 @@ export function FocusLockKiosk({
               <button
                 type="button"
                 onClick={enterFullscreenLock}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-red-600 px-5 text-sm font-bold text-white hover:bg-red-500"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#6D5DFB] px-5 text-sm font-bold text-white shadow-md shadow-[#6D5DFB]/25 hover:bg-[#5848E5]"
               >
                 <Maximize2 className="h-4 w-4" aria-hidden="true" />
                 Enter Fullscreen Lock
@@ -231,26 +224,24 @@ export function FocusLockKiosk({
           </div>
         </div>
 
-        {/* GSAP Progress Bar */}
-        <div className="mt-4 rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
+        <div className="zidd-card mt-4 rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-[#5A5E72]">
             <span>{statusMessage}</span>
-            <span>{pct}%</span>
+            <span className="font-bold text-[#6D5DFB]">{pct}%</span>
           </div>
-          <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-zinc-900">
+          <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#EFEDFF]">
             <div
               ref={progressBarRef}
-              className={`h-full rounded-full ${isCompleted ? "bg-emerald-500" : "bg-red-600"}`}
+              className={`h-full rounded-full ${isCompleted ? "bg-[#10B981]" : "bg-[#6D5DFB]"}`}
               style={{ width: `${pct}%` }}
             />
           </div>
         </div>
 
-        {/* Main Learning Workspace */}
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
-          <div className="rounded-3xl border border-[#D4AF37]/20 bg-[#0F2E20] p-4 lg:col-span-2">
+          <div className="zidd-card rounded-3xl p-4 lg:col-span-2">
             {youtubeId ? (
-              <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black">
+              <div className="aspect-video w-full overflow-hidden rounded-2xl bg-[#14151F]">
                 <iframe
                   title={youtubeResource?.title ?? "Lesson Video"}
                   src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0`}
@@ -260,7 +251,7 @@ export function FocusLockKiosk({
                 />
               </div>
             ) : (
-              <div className="flex aspect-video items-center justify-center rounded-2xl border border-zinc-800 bg-[#09090B] p-6 text-center text-sm text-zinc-400">
+              <div className="flex aspect-video items-center justify-center rounded-2xl border border-[#6D5DFB]/15 bg-[#F8F7FF] p-6 text-center text-sm text-[#5A5E72]">
                 Use the curated documentation and repository resources on the right for this
                 session.
               </div>
@@ -270,16 +261,16 @@ export function FocusLockKiosk({
               <button
                 type="button"
                 onClick={() => setIsVideoPlaying((p) => !p)}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-zinc-700 px-4 text-sm font-semibold text-zinc-200 hover:border-zinc-500"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#6D5DFB]/20 bg-[#F8F7FF] px-4 text-sm font-semibold text-[#14151F] hover:border-[#6D5DFB]/40"
               >
                 {isVideoPlaying ? (
                   <>
-                    <PauseCircle className="h-4 w-4 text-red-400" aria-hidden="true" />
+                    <PauseCircle className="h-4 w-4 text-[#EF4444]" aria-hidden="true" />
                     Pause Playback Tracking
                   </>
                 ) : (
                   <>
-                    <PlayCircle className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                    <PlayCircle className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
                     Mark Video Actively Playing
                   </>
                 )}
@@ -288,7 +279,7 @@ export function FocusLockKiosk({
               {isCompleted && (
                 <Link
                   href="/dashboard/gate"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-emerald-600 px-5 text-sm font-bold text-white hover:bg-emerald-500"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#10B981] px-5 text-sm font-bold text-white hover:bg-emerald-600"
                 >
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   Proceed to 10-Min Homework Gate
@@ -297,22 +288,22 @@ export function FocusLockKiosk({
             </div>
           </div>
 
-          <aside className="space-y-4 rounded-3xl border border-[#D4AF37]/20 bg-[#0F2E20] p-5">
-            <h2 className="text-base font-bold text-white">Curated Learning Feed</h2>
+          <aside className="zidd-card space-y-4 rounded-3xl p-5">
+            <h2 className="text-base font-bold text-[#14151F]">Curated Learning Feed</h2>
             <ul className="space-y-3">
               {resources.map((res, idx) => (
                 <li
                   key={`${res.url}-${idx}`}
-                  className="rounded-2xl border border-zinc-800 bg-[#09090B] p-3.5"
+                  className="rounded-2xl border border-[#6D5DFB]/12 bg-[#F8F7FF] p-3.5"
                 >
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-red-400">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#6D5DFB]">
                     {res.type} • {res.duration_min}m
                   </p>
                   <a
                     href={res.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-zinc-200 hover:text-white hover:underline"
+                    className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-[#14151F] hover:text-[#6D5DFB] hover:underline"
                   >
                     {res.title}
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -321,11 +312,11 @@ export function FocusLockKiosk({
               ))}
             </ul>
 
-            <div className="rounded-2xl border border-emerald-600/30 bg-emerald-600/5 p-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+            <div className="rounded-2xl border border-[#10B981]/25 bg-emerald-50 p-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#10B981]">
                 Daily 10-Min Homework Prompt
               </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">{homeworkPrompt}</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#5A5E72]">{homeworkPrompt}</p>
             </div>
           </aside>
         </div>

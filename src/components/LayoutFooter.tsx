@@ -10,36 +10,28 @@ export function LayoutFooter() {
   }
 
   return (
-    <footer
-      className="border-t py-10 text-sm text-[#A3B8AE]"
-      style={{
-        backgroundColor: "#091E15",
-        borderColor: "rgba(212, 175, 55, 0.16)",
-      }}
-    >
+    <footer className="border-t border-[#6D5DFB]/10 bg-white/80 py-10 text-sm text-[#5A5E72]">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
-          <p className="font-bold text-[#F8F7F4]">
-            Zidd<span className="text-[#D4AF37]">4</span>You (zidd4you.com)
-          </p>
-          <p className="mt-1 text-xs text-[#A3B8AE]">
+          <p className="font-bold text-[#14151F]">Zidd4You (zidd4you.com)</p>
+          <p className="mt-1 text-xs text-[#5A5E72]">
             Strict digital EdTech &amp; SaaS client automation platform.
           </p>
         </div>
         <div className="flex flex-wrap gap-5">
-          <Link href="/pricing" className="hover:text-[#F3E5AB]">
+          <Link href="/pricing" className="hover:text-[#6D5DFB]">
             Pricing
           </Link>
-          <Link href="/privacy-policy" className="hover:text-[#F3E5AB]">
+          <Link href="/privacy-policy" className="hover:text-[#6D5DFB]">
             Privacy Policy
           </Link>
-          <Link href="/terms" className="hover:text-[#F3E5AB]">
+          <Link href="/terms" className="hover:text-[#6D5DFB]">
             Terms
           </Link>
-          <Link href="/refund-policy" className="hover:text-[#F3E5AB]">
+          <Link href="/refund-policy" className="hover:text-[#6D5DFB]">
             Refund Policy
           </Link>
-          <Link href="/contact" className="hover:text-[#F3E5AB]">
+          <Link href="/contact" className="hover:text-[#6D5DFB]">
             Contact
           </Link>
         </div>

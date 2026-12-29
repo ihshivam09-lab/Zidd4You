@@ -54,36 +54,36 @@ export default async function VerifyCertificatePage(props: {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="rounded-3xl border border-emerald-500/40 bg-zinc-950 p-6 sm:p-10">
+      <div className="zidd-card rounded-3xl p-6 sm:p-10">
         <div className="flex flex-col items-center text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-emerald-400">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#10B981]/30 bg-emerald-50 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#10B981]">
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             Authentic Zidd4You Credential
           </span>
 
-          <h1 className="mt-5 text-3xl font-black text-white sm:text-4xl">
+          <h1 className="mt-5 text-3xl font-black text-[#14151F] sm:text-4xl">
             {data.graduateName}
           </h1>
-          <p className="mt-2 text-base text-zinc-300">
-            Mastered <strong>{data.skillTitle}</strong> ({data.level})
+          <p className="mt-2 text-base text-[#5A5E72]">
+            Mastered <strong className="text-[#14151F]">{data.skillTitle}</strong> ({data.level})
           </p>
 
           <div className="my-8">
             <CertificateBadge3D certificateCode={data.certificateCode} />
           </div>
 
-          <dl className="grid w-full gap-4 rounded-2xl border border-zinc-800 bg-[#09090B] p-5 text-left sm:grid-cols-3">
+          <dl className="grid w-full gap-4 rounded-2xl border border-[#6D5DFB]/12 bg-[#F8F7FF] p-5 text-left sm:grid-cols-3">
             <div>
-              <dt className="text-xs text-zinc-400">Verified Hours</dt>
-              <dd className="mt-1 text-lg font-bold text-white">{data.totalVerifiedHours}h</dd>
+              <dt className="text-xs text-[#5A5E72]">Verified Hours</dt>
+              <dd className="mt-1 text-lg font-bold text-[#14151F]">{data.totalVerifiedHours}h</dd>
             </div>
             <div>
-              <dt className="text-xs text-zinc-400">Avg AI Score</dt>
-              <dd className="mt-1 text-lg font-bold text-emerald-400">{data.avgAiScore}%</dd>
+              <dt className="text-xs text-[#5A5E72]">Avg AI Score</dt>
+              <dd className="mt-1 text-lg font-bold text-[#10B981]">{data.avgAiScore}%</dd>
             </div>
             <div>
-              <dt className="text-xs text-zinc-400">Issued Date</dt>
-              <dd className="mt-1 text-lg font-bold text-white">
+              <dt className="text-xs text-[#5A5E72]">Issued Date</dt>
+              <dd className="mt-1 text-lg font-bold text-[#14151F]">
                 {new Date(data.issuedAt).toLocaleDateString("en-US", {
                   year: "numeric",
                   month: "short",
@@ -96,7 +96,7 @@ export default async function VerifyCertificatePage(props: {
           <div className="mt-8 flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
             <Link
               href={`/u/${data.username}`}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-6 text-sm font-bold text-white hover:bg-emerald-500"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#6D5DFB] px-6 text-sm font-bold text-white shadow-md shadow-[#6D5DFB]/25 hover:bg-[#5848E5]"
             >
               View Public Portfolio
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -105,7 +105,7 @@ export default async function VerifyCertificatePage(props: {
               href={linkedInShareUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-zinc-700 px-6 text-sm font-bold text-zinc-100 hover:border-zinc-500"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[#6D5DFB]/20 bg-white px-6 text-sm font-bold text-[#14151F] hover:border-[#6D5DFB]/40"
             >
               <Share2 className="h-4 w-4" aria-hidden="true" />
               Share on LinkedIn
