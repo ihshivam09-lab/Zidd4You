@@ -1,6 +1,5 @@
 "use client";
 
-import { onAuthStateChanged } from "firebase/auth";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import gsap from "gsap";
 import {
@@ -18,7 +17,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
-import { getFirebaseAuth, getFirebaseStorage } from "@/lib/firebase/client";
+import { getFirebaseStorage } from "@/lib/firebase/client";
+import { getGuestHeaders, getOrCreateGuestUserId } from "@/lib/guest-session";
 import type { SubmissionType } from "@/types/database";
 
 interface GateContext {
@@ -70,15 +70,9 @@ export default function HomeworkGatePage() {
   const resultCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const auth = getFirebaseAuth();
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        router.replace("/signup");
-        return;
-      }
-      const token = await user.getIdToken();
+    async function load() {
       const res = await fetch("/api/dashboard", {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: getGuestHeaders(),
       });
       if (!res.ok) {
         router.replace("/dashboard");
@@ -97,8 +91,8 @@ export default function HomeworkGatePage() {
         completedMinutes: json.todayLog.completed_study_minutes ?? 0,
         targetMinutes: json.todayLog.target_study_minutes ?? 60,
       });
-    });
-    return () => unsub();
+    }
+    void load();
   }, [router]);
 
   // 10-minute verification countdown
@@ -129,29 +123,23 @@ export default function HomeworkGatePage() {
     setSubmitting(true);
 
     try {
-      const user = getFirebaseAuth().currentUser;
-      if (!user) {
-        router.replace("/signup");
-        return;
-      }
-
+      const guestUid = getOrCreateGuestUserId();
       let fileUrl: string | undefined;
       if (submissionType === "file" && selectedFile) {
         const storage = getFirebaseStorage();
         const storageRef = ref(
           storage,
-          `homework/${user.uid}/${ctx.dailyLogId}/${Date.now()}_${selectedFile.name}`
+          `homework/${guestUid}/${ctx.dailyLogId}/${Date.now()}_${selectedFile.name}`
         );
         await uploadBytes(storageRef, selectedFile);
         fileUrl = await getDownloadURL(storageRef);
       }
 
-      const token = await user.getIdToken();
       const res = await fetch("/api/homework/evaluate", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          ...getGuestHeaders(),
         },
         body: JSON.stringify({
           dailyLogId: ctx.dailyLogId,

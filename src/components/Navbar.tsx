@@ -55,13 +55,13 @@ export function Navbar() {
             </Link>
           ))}
           <Link
-            href="/signup"
+            href="/onboarding"
             className="inline-flex min-h-[44px] items-center rounded-xl px-5 text-sm font-bold text-[#071710] transition hover:brightness-105"
             style={{
               background: "linear-gradient(135deg, #F3E5AB 0%, #D4AF37 100%)",
             }}
           >
-            Start Commitment
+            Start Roadmap
           </Link>
         </div>
 
@@ -98,14 +98,14 @@ export function Navbar() {
               </Link>
             ))}
             <Link
-              href="/signup"
+              href="/onboarding"
               onClick={() => setOpen(false)}
               className="mt-2 flex min-h-[44px] items-center justify-center rounded-xl px-4 text-base font-bold text-[#071710]"
               style={{
                 background: "linear-gradient(135deg, #F3E5AB 0%, #D4AF37 100%)",
               }}
             >
-              Start Commitment
+              Start Roadmap
             </Link>
           </div>
         </div>

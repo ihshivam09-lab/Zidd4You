@@ -1,19 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
+import { getAdminDb } from "@/lib/firebase/admin";
 import { computeHeartbeatCredit } from "@/lib/focus-session";
+import { resolveRequestUser } from "@/lib/request-user";
 import { redactSecrets } from "@/lib/security";
 import { focusHeartbeatSchema } from "@/lib/validators";
 
 export async function POST(request: NextRequest) {
   try {
-    const authHeader = request.headers.get("authorization");
-    const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
-    if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const decoded = await getAdminAuth().verifyIdToken(token);
-    const uid = decoded.uid;
+    const { uid } = await resolveRequestUser(request);
 
     const rawBody = await request.json();
     const parsed = focusHeartbeatSchema.safeParse(rawBody);

@@ -1,12 +1,10 @@
 "use client";
 
-import { onAuthStateChanged } from "firebase/auth";
 import { CheckCircle2, Lock, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
-import { getFirebaseAuth } from "@/lib/firebase/client";
+import { getGuestHeaders } from "@/lib/guest-session";
 
 interface LeadRow {
   id: string;
@@ -26,7 +24,6 @@ interface GeneratedOutreach {
 }
 
 export default function BusinessAssistantPage() {
-  const router = useRouter();
   const [niche, setNiche] = useState("Local Dental Clinics");
   const [leads, setLeads] = useState<LeadRow[]>([]);
   const [lockedReason, setLockedReason] = useState<string | null>(null);
@@ -35,15 +32,9 @@ export default function BusinessAssistantPage() {
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
 
   useEffect(() => {
-    const auth = getFirebaseAuth();
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        router.replace("/signup");
-        return;
-      }
-      const token = await user.getIdToken();
+    async function load() {
       const res = await fetch("/api/business/leads", {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: getGuestHeaders(),
       });
       const json = await res.json();
       if (res.status === 403) {
@@ -53,22 +44,20 @@ export default function BusinessAssistantPage() {
       if (res.ok) {
         setLeads(json.leads ?? []);
       }
-    });
-    return () => unsub();
-  }, [router]);
+    }
+    void load();
+  }, []);
 
   async function handleDiscover(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
     setSavedBanner(null);
     try {
-      const token = await getFirebaseAuth().currentUser?.getIdToken();
-      if (!token) return;
       const res = await fetch("/api/business/leads/discover", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          ...getGuestHeaders(),
         },
         body: JSON.stringify({ niche }),
       });
@@ -85,13 +74,11 @@ export default function BusinessAssistantPage() {
     setLoading(true);
     setSavedBanner(null);
     try {
-      const token = await getFirebaseAuth().currentUser?.getIdToken();
-      if (!token) return;
       const res = await fetch("/api/business/leads/outreach", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          ...getGuestHeaders(),
         },
         body: JSON.stringify({ leadId, approveAndSave }),
       });

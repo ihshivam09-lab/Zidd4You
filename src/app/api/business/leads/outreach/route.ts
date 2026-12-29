@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { generateOutreachAndStaticCreative } from "@/lib/ai/business-assistant";
 import { requireCertifiedGraduate } from "@/lib/business-server";
-import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
+import { getAdminDb } from "@/lib/firebase/admin";
+import { resolveRequestUser } from "@/lib/request-user";
 import { redactSecrets } from "@/lib/security";
 
 const outreachSchema = z.object({
@@ -12,14 +13,8 @@ const outreachSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
-    const authHeader = request.headers.get("authorization");
-    const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
-    if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const decoded = await getAdminAuth().verifyIdToken(token);
-    const gate = await requireCertifiedGraduate(decoded.uid);
+    const { uid } = await resolveRequestUser(request);
+    const gate = await requireCertifiedGraduate(uid);
     if (!gate.ok) {
       return NextResponse.json({ error: gate.error }, { status: gate.status });
     }
@@ -33,11 +28,11 @@ export async function POST(request: NextRequest) {
     const db = getAdminDb();
     const leadRef = db.collection("leads").doc(parsed.data.leadId);
     const leadSnap = await leadRef.get();
-    if (!leadSnap.exists || leadSnap.data()!.user_id !== decoded.uid) {
+    if (!leadSnap.exists || leadSnap.data()!.user_id !== uid) {
       return NextResponse.json({ error: "Lead not found" }, { status: 404 });
     }
 
-    const userSnap = await db.collection("users").doc(decoded.uid).get();
+    const userSnap = await db.collection("users").doc(uid).get();
     const graduateName = userSnap.exists
       ? userSnap.data()!.full_name
       : gate.portfolio.username;

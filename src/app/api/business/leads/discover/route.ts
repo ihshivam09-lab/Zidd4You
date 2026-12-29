@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { discoverLeadsWithAI } from "@/lib/ai/business-assistant";
 import { requireCertifiedGraduate } from "@/lib/business-server";
-import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
+import { getAdminDb } from "@/lib/firebase/admin";
+import { resolveRequestUser } from "@/lib/request-user";
 import { redactSecrets } from "@/lib/security";
 
 const discoverSchema = z.object({
@@ -11,14 +12,8 @@ const discoverSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
-    const authHeader = request.headers.get("authorization");
-    const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
-    if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const decoded = await getAdminAuth().verifyIdToken(token);
-    const gate = await requireCertifiedGraduate(decoded.uid);
+    const { uid } = await resolveRequestUser(request);
+    const gate = await requireCertifiedGraduate(uid);
     if (!gate.ok) {
       return NextResponse.json({ error: gate.error }, { status: gate.status });
     }
@@ -43,7 +38,7 @@ export async function POST(request: NextRequest) {
       const leadRef = db.collection("leads").doc();
       const doc = {
         id: leadRef.id,
-        user_id: decoded.uid,
+        user_id: uid,
         roadmap_id: gate.roadmap.id,
         business_name: prospect.business_name,
         contact_info: prospect.contact_info,

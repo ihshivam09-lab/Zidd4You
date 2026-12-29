@@ -12,8 +12,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getFirebaseAuth } from "@/lib/firebase/client";
 import { parseYouTubeVideoId } from "@/lib/focus-session";
+import { getGuestHeaders } from "@/lib/guest-session";
 import type { CuratedResource } from "@/lib/roadmap-generator";
 
 interface FocusLockKioskProps {
@@ -107,16 +107,13 @@ export function FocusLockKiosk({
   const sendHeartbeat = useCallback(async () => {
     if (!sessionActive || isCompleted) return;
     try {
-      const user = getFirebaseAuth().currentUser;
-      if (!user) return;
-      const token = await user.getIdToken();
       const isActiveInput = Date.now() - lastInputRef.current < 120_000;
 
       const res = await fetch("/api/focus/heartbeat", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          ...getGuestHeaders(),
         },
         body: JSON.stringify({
           dailyLogId,

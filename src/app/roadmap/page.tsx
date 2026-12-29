@@ -1,12 +1,11 @@
 "use client";
 
-import { onAuthStateChanged } from "firebase/auth";
 import { CheckCircle2, Lock, PlusCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { getFirebaseAuth } from "@/lib/firebase/client";
+import { getGuestHeaders } from "@/lib/guest-session";
 
 interface RoadmapData {
   skill_title: string;
@@ -23,15 +22,9 @@ export default function RoadmapPage() {
   const [roadmap, setRoadmap] = useState<RoadmapData | null>(null);
 
   useEffect(() => {
-    const auth = getFirebaseAuth();
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        router.replace("/signup");
-        return;
-      }
-      const token = await user.getIdToken();
+    async function load() {
       const res = await fetch("/api/roadmap", {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: getGuestHeaders(),
       });
       if (!res.ok) return;
       const json = await res.json();
@@ -40,8 +33,8 @@ export default function RoadmapPage() {
         return;
       }
       setRoadmap(json.roadmap);
-    });
-    return () => unsub();
+    }
+    void load();
   }, [router]);
 
   if (!roadmap) {

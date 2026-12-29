@@ -1,41 +1,35 @@
 "use client";
 
-import { onAuthStateChanged } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { ZiddLogoMark } from "@/components/landing/ZiddLogoMark";
-import { getFirebaseAuth } from "@/lib/firebase/client";
+import { getGuestHeaders } from "@/lib/guest-session";
 
 export default function EntryPortalPage() {
   const router = useRouter();
 
   useEffect(() => {
-    try {
-      const auth = getFirebaseAuth();
-      const unsub = onAuthStateChanged(auth, async (user) => {
-        if (!user) {
-          router.replace("/signup");
-          return;
-        }
-        try {
-          const token = await user.getIdToken();
-          const res = await fetch("/api/dashboard", {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          const data = await res.json();
-          if (data.needsOnboarding) {
-            router.replace("/onboarding");
-          } else {
-            router.replace("/dashboard");
-          }
-        } catch {
+    let active = true;
+    async function boot() {
+      try {
+        const res = await fetch("/api/dashboard", {
+          headers: getGuestHeaders(),
+        });
+        const data = await res.json();
+        if (!active) return;
+        if (res.ok && !data.needsOnboarding) {
           router.replace("/dashboard");
+        } else {
+          router.replace("/onboarding");
         }
-      });
-      return () => unsub();
-    } catch {
-      router.replace("/signup");
+      } catch {
+        if (active) router.replace("/onboarding");
+      }
     }
+    void boot();
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   return (
@@ -45,7 +39,7 @@ export default function EntryPortalPage() {
         Zidd<span className="text-[#D4AF37]">4</span>You
       </h1>
       <p className="mt-2 text-sm text-[#A3B8AE]">
-        Verifying your discipline session...
+        Opening your discipline workspace...
       </p>
     </section>
   );

@@ -1,10 +1,9 @@
 "use client";
 
-import { onAuthStateChanged } from "firebase/auth";
 import { CheckCircle2, Flame, ShieldAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { getFirebaseAuth } from "@/lib/firebase/client";
+import { getGuestHeaders } from "@/lib/guest-session";
 import { SKILL_CATALOG } from "@/lib/roadmap-generator";
 import type { ProficiencyLevel } from "@/types/database";
 
@@ -22,7 +21,6 @@ export default function OnboardingPage() {
   const [level, setLevel] = useState<ProficiencyLevel>("beginner");
   const [timezone, setTimezone] = useState("UTC");
   const [pledged, setPledged] = useState(false);
-  const [authReady, setAuthReady] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,24 +30,7 @@ export default function OnboardingPage() {
     } catch {
       setTimezone("UTC");
     }
-
-    try {
-      const auth = getFirebaseAuth();
-      const unsub = onAuthStateChanged(auth, (user) => {
-        if (!user) {
-          router.replace("/signup");
-          return;
-        }
-        if (user.displayName && !fullName) {
-          setFullName(user.displayName);
-        }
-        setAuthReady(true);
-      });
-      return () => unsub();
-    } catch {
-      setAuthReady(true);
-    }
-  }, [router, fullName]);
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -61,19 +42,11 @@ export default function OnboardingPage() {
     setError(null);
     setSubmitting(true);
     try {
-      const auth = getFirebaseAuth();
-      const user = auth.currentUser;
-      if (!user) {
-        router.replace("/signup");
-        return;
-      }
-
-      const idToken = await user.getIdToken();
       const res = await fetch("/api/onboarding", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${idToken}`,
+          ...getGuestHeaders(),
         },
         body: JSON.stringify({
           username: username.trim().toLowerCase(),
@@ -96,14 +69,6 @@ export default function OnboardingPage() {
     } finally {
       setSubmitting(false);
     }
-  }
-
-  if (!authReady) {
-    return (
-      <section className="mx-auto max-w-3xl px-4 py-16 text-center text-zinc-400">
-        Verifying session...
-      </section>
-    );
   }
 
   return (

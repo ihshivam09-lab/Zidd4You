@@ -1,14 +1,12 @@
 "use client";
 
-import { onAuthStateChanged } from "firebase/auth";
 import gsap from "gsap";
 import { Lock, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { PIPELINE_STAGES } from "@/lib/business-guard";
-import { getFirebaseAuth } from "@/lib/firebase/client";
+import { getGuestHeaders } from "@/lib/guest-session";
 import type { PipelineStage } from "@/types/database";
 
 interface CrmLead {
@@ -19,21 +17,14 @@ interface CrmLead {
 }
 
 export default function BusinessCrmPage() {
-  const router = useRouter();
   const [leads, setLeads] = useState<CrmLead[]>([]);
   const [lockedReason, setLockedReason] = useState<string | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const auth = getFirebaseAuth();
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        router.replace("/signup");
-        return;
-      }
-      const token = await user.getIdToken();
+    async function load() {
       const res = await fetch("/api/business/leads", {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: getGuestHeaders(),
       });
       const json = await res.json();
       if (res.status === 403) {
@@ -43,9 +34,9 @@ export default function BusinessCrmPage() {
       if (res.ok) {
         setLeads(json.leads ?? []);
       }
-    });
-    return () => unsub();
-  }, [router]);
+    }
+    void load();
+  }, []);
 
   useEffect(() => {
     if (boardRef.current && leads.length > 0) {
@@ -58,13 +49,11 @@ export default function BusinessCrmPage() {
   }, [leads.length]);
 
   async function moveStage(leadId: string, nextStage: PipelineStage) {
-    const token = await getFirebaseAuth().currentUser?.getIdToken();
-    if (!token) return;
     const res = await fetch(`/api/business/leads/${leadId}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+        ...getGuestHeaders(),
       },
       body: JSON.stringify({ pipeline_stage: nextStage }),
     });

@@ -1,22 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
+import { getAdminDb } from "@/lib/firebase/admin";
+import { resolveRequestUser } from "@/lib/request-user";
 import { buildInitialRoadmapPayload } from "@/lib/roadmap-generator";
 import { redactSecrets } from "@/lib/security";
 import { onboardingSchema } from "@/lib/validators";
 
 export async function POST(request: NextRequest) {
   try {
-    const authHeader = request.headers.get("authorization");
-    const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
-
-    if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const adminAuth = getAdminAuth();
-    const decoded = await adminAuth.verifyIdToken(token);
-    const uid = decoded.uid;
-    const email = decoded.email ?? "";
+    const { uid, email, picture } = await resolveRequestUser(request);
 
     const rawBody = await request.json();
     const parsed = onboardingSchema.safeParse(rawBody);
@@ -65,7 +56,7 @@ export async function POST(request: NextRequest) {
           username,
           full_name: fullName,
           email,
-          avatar_url: decoded.picture ?? null,
+          avatar_url: picture,
           timezone,
           current_streak: 0,
           longest_streak: 0,

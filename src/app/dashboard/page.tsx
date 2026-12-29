@@ -1,6 +1,5 @@
 "use client";
 
-import { onAuthStateChanged } from "firebase/auth";
 import {
   AlertTriangle,
   BookOpen,
@@ -14,7 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { getFirebaseAuth } from "@/lib/firebase/client";
+import { getGuestHeaders } from "@/lib/guest-session";
 import type { CuratedResource } from "@/lib/roadmap-generator";
 
 interface DashboardPayload {
@@ -60,22 +59,14 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const auth = getFirebaseAuth();
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        router.replace("/signup");
-        return;
-      }
+    async function load() {
       try {
-        const token = await user.getIdToken();
-        // Trigger lazy midnight rollover check before loading dashboard state
+        const headers = getGuestHeaders();
         await fetch("/api/roadmap/rollover", {
           method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
+          headers,
         });
-        const res = await fetch("/api/dashboard", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await fetch("/api/dashboard", { headers });
         const json = (await res.json()) as DashboardPayload;
         if (!res.ok) {
           setError("Failed to load dashboard");
@@ -89,8 +80,8 @@ export default function DashboardPage() {
       } catch (err) {
         setError((err as Error).message || "Failed to load dashboard");
       }
-    });
-    return () => unsub();
+    }
+    void load();
   }, [router]);
 
   if (error) {

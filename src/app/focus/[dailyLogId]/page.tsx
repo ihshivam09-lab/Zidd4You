@@ -1,10 +1,9 @@
 "use client";
 
-import { onAuthStateChanged } from "firebase/auth";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FocusLockKiosk } from "@/components/focus-lock/FocusLockKiosk";
-import { getFirebaseAuth } from "@/lib/firebase/client";
+import { getGuestHeaders } from "@/lib/guest-session";
 import type { CuratedResource } from "@/lib/roadmap-generator";
 
 interface FocusPageState {
@@ -23,15 +22,9 @@ export default function FocusSessionPage() {
   const [state, setState] = useState<FocusPageState | null>(null);
 
   useEffect(() => {
-    const auth = getFirebaseAuth();
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        router.replace("/signup");
-        return;
-      }
-      const token = await user.getIdToken();
+    async function load() {
       const res = await fetch("/api/dashboard", {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: getGuestHeaders(),
       });
       if (!res.ok) {
         router.replace("/dashboard");
@@ -52,8 +45,8 @@ export default function FocusSessionPage() {
         targetMinutes: json.todayLog.target_study_minutes ?? 60,
         violations: json.todayLog.focus_violations_count ?? 0,
       });
-    });
-    return () => unsub();
+    }
+    void load();
   }, [params.dailyLogId, router]);
 
   if (!state) {

@@ -1,28 +1,19 @@
 "use client";
 
-import { onAuthStateChanged } from "firebase/auth";
 import { Briefcase, DollarSign, Lock, Send, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { getFirebaseAuth } from "@/lib/firebase/client";
+import { getGuestHeaders } from "@/lib/guest-session";
 
 export default function BusinessBlueprintsPage() {
-  const router = useRouter();
   const [skillTitle, setSkillTitle] = useState<string | null>(null);
   const [lockedReason, setLockedReason] = useState<string | null>(null);
 
   useEffect(() => {
-    const auth = getFirebaseAuth();
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        router.replace("/signup");
-        return;
-      }
-      const token = await user.getIdToken();
+    async function load() {
       const res = await fetch("/api/business/leads", {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: getGuestHeaders(),
       });
       const json = await res.json();
       if (res.status === 403) {
@@ -32,9 +23,9 @@ export default function BusinessBlueprintsPage() {
       if (res.ok) {
         setSkillTitle(json.skillTitle);
       }
-    });
-    return () => unsub();
-  }, [router]);
+    }
+    void load();
+  }, []);
 
   if (lockedReason) {
     return (

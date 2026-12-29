@@ -1,21 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { evaluateHomeworkWithRouter } from "@/lib/ai/router";
-import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
+import { getAdminDb } from "@/lib/firebase/admin";
 import { evaluateMasteryGate } from "@/lib/mastery-gate";
 import { buildVerifiedPortfolio } from "@/lib/portfolio-generator";
+import { resolveRequestUser } from "@/lib/request-user";
 import { redactSecrets } from "@/lib/security";
 import { homeworkSubmissionSchema } from "@/lib/validators";
 
 export async function POST(request: NextRequest) {
   try {
-    const authHeader = request.headers.get("authorization");
-    const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
-    if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const decoded = await getAdminAuth().verifyIdToken(token);
-    const uid = decoded.uid;
+    const { uid } = await resolveRequestUser(request);
 
     const rawBody = await request.json();
     const parsed = homeworkSubmissionSchema.safeParse(rawBody);
