@@ -175,10 +175,10 @@ export function TaskStyleLanding() {
             </Link>
           </div>
 
-          {/* 3 Overlapping Tilted Phone Mockups + Floating Cards & Pills */}
-          <div className="relative mx-auto mt-14 max-w-4xl pt-6">
+          {/* 3 Overlapping Full-Height Tilted Phone Mockups + Floating Cards & Pills */}
+          <div className="relative mx-auto mt-14 max-w-5xl pt-8">
             {/* Floating Top-Left Pill */}
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#6D5DFB]/12 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#14151F] shadow-md md:absolute md:-left-2 md:top-2 md:z-30">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#6D5DFB]/12 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#14151F] shadow-md md:absolute md:left-4 md:top-0 md:z-30">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#6D5DFB] text-white">
                 <Lock className="h-3 w-3" aria-hidden="true" />
               </span>
@@ -186,7 +186,7 @@ export function TaskStyleLanding() {
             </div>
 
             {/* Floating Top-Right Pill */}
-            <div className="mb-3 ml-2 inline-flex items-center gap-2 rounded-full border border-[#6D5DFB]/12 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#14151F] shadow-md md:absolute md:-right-2 md:top-2 md:z-30">
+            <div className="mb-3 ml-2 inline-flex items-center gap-2 rounded-full border border-[#6D5DFB]/12 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#14151F] shadow-md md:absolute md:right-4 md:top-0 md:z-30">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#6D5DFB] text-white">
                 <ShieldCheck className="h-3 w-3" aria-hidden="true" />
               </span>
@@ -194,7 +194,7 @@ export function TaskStyleLanding() {
             </div>
 
             {/* Floating Left White Side Card */}
-            <div className="mb-4 inline-flex flex-col rounded-2xl border border-[#6D5DFB]/12 bg-white p-4 text-left shadow-[0_20px_50px_-15px_rgba(91,75,235,0.18)] md:absolute md:-left-6 md:bottom-14 md:z-30 md:mb-0">
+            <div className="mb-4 inline-flex flex-col rounded-2xl border border-[#6D5DFB]/12 bg-white p-4 text-left shadow-[0_20px_50px_-15px_rgba(91,75,235,0.18)] md:absolute md:-left-4 lg:-left-10 md:bottom-20 md:z-30 md:mb-0">
               <p className="text-[11px] font-semibold text-[#5A5E72]">Verified Hours</p>
               <p className="mt-0.5 text-2xl font-black text-[#14151F]">50,000+</p>
               <div className="mt-2.5 flex items-center gap-2">
@@ -210,7 +210,7 @@ export function TaskStyleLanding() {
             </div>
 
             {/* Floating Right White Side Card */}
-            <div className="mb-6 ml-2 inline-flex flex-col gap-2 rounded-2xl border border-[#6D5DFB]/12 bg-white p-4 text-left shadow-[0_20px_50px_-15px_rgba(91,75,235,0.18)] md:absolute md:-right-6 md:bottom-14 md:z-30 md:mb-0">
+            <div className="mb-6 ml-2 inline-flex flex-col gap-2 rounded-2xl border border-[#6D5DFB]/12 bg-white p-4 text-left shadow-[0_20px_50px_-15px_rgba(91,75,235,0.18)] md:absolute md:-right-4 lg:-right-10 md:bottom-20 md:z-30 md:mb-0">
               <div className="flex items-center gap-2 text-xs text-[#5A5E72]">
                 <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>30d · 90d · 180d</span>
@@ -228,102 +228,148 @@ export function TaskStyleLanding() {
             {/* Floating Small Circular Icon Badges */}
             <div
               aria-hidden="true"
-              className="hidden h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#6D5DFB] text-white shadow-lg md:absolute md:left-[23%] md:top-10 md:z-30 md:flex"
+              className="hidden h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#6D5DFB] text-white shadow-lg md:absolute md:left-[26%] md:top-12 md:z-30 md:flex"
             >
               <Pencil className="h-4 w-4" />
             </div>
             <div
               aria-hidden="true"
-              className="hidden h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#6D5DFB] text-white shadow-lg md:absolute md:right-[23%] md:top-10 md:z-30 md:flex"
+              className="hidden h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#6D5DFB] text-white shadow-lg md:absolute md:right-[26%] md:top-12 md:z-30 md:flex"
             >
               <SlidersHorizontal className="h-4 w-4" />
             </div>
 
-            {/* 3 Overlapping Tilted Phone Mockups */}
-            <div className="relative mx-auto flex max-w-3xl flex-col items-center justify-center gap-5 md:flex-row md:items-end md:gap-0">
-              {/* Left Tilted Phone (-8deg): Command Dashboard */}
-              <div className="relative z-10 w-full max-w-[255px] rounded-[2.4rem] border-[5px] border-[#14151F] bg-white p-4 text-left shadow-xl md:-mr-8 md:translate-y-6 md:-rotate-8">
-                <div className="flex items-center justify-between text-[10px] font-bold text-[#5A5E72]">
-                  <span>9:41</span>
-                  <span className="h-3 w-12 rounded-full bg-[#14151F]" />
-                  <span>100%</span>
-                </div>
-                <div className="mt-4">
-                  <p className="text-[11px] font-semibold text-[#5A5E72]">Command Dashboard</p>
-                  <p className="text-sm font-black text-[#14151F]">Welcome back, Shivam</p>
-                </div>
-                <div className="mt-3 rounded-2xl bg-[#F8F7FF] p-3 border border-[#6D5DFB]/12">
-                  <p className="text-[11px] font-bold text-[#6D5DFB]">18-Day Streak</p>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    <div className="rounded-xl bg-white p-2 text-center shadow-xs">
-                      <p className="text-sm font-black text-[#14151F]">60m</p>
-                      <p className="text-[10px] text-[#5A5E72]">Focus</p>
-                    </div>
-                    <div className="rounded-xl bg-white p-2 text-center shadow-xs">
-                      <p className="text-sm font-black text-[#10B981]">0m</p>
-                      <p className="text-[10px] text-[#5A5E72]">Penalty</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Center Upright Phone (z-20): Active Focus Lock */}
-              <div className="relative z-20 w-full max-w-[285px] overflow-hidden rounded-[2.6rem] border-[6px] border-[#14151F] bg-white text-left shadow-[0_28px_70px_-15px_rgba(91,75,235,0.35)]">
-                <div
-                  className="px-5 pb-6 pt-3 text-white"
-                  style={{
-                    background: "linear-gradient(160deg, #7C6DFB 0%, #5848E5 100%)",
-                  }}
-                >
-                  <div className="flex items-center justify-between text-[10px] font-bold text-white/90">
+            {/* 3 Overlapping Full-Height Phone Mockups */}
+            <div className="relative mx-auto flex max-w-4xl flex-col items-center justify-center gap-6 pb-8 md:flex-row md:items-end md:gap-0">
+              {/* Left Full-Height Tilted Phone (-7deg): Command Dashboard */}
+              <div className="relative z-10 flex min-h-[450px] w-full max-w-[270px] flex-col justify-between rounded-[2.6rem] border-[6px] border-[#14151F] bg-white p-4 text-left shadow-xl md:-mr-8 md:translate-y-4 md:-rotate-6">
+                <div>
+                  <div className="flex items-center justify-between text-[10px] font-bold text-[#5A5E72]">
                     <span>9:41</span>
-                    <span className="h-4 w-20 rounded-full bg-[#14151F]" />
+                    <span className="h-3.5 w-14 rounded-full bg-[#14151F]" />
                     <span>100%</span>
                   </div>
-                  <p className="mt-5 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/85">
-                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                    Locked by Zidd4You
-                  </p>
-                  <h2 className="mt-1 text-xl font-black">Active Focus Lock</h2>
-                  <div className="mt-4 rounded-2xl bg-white/15 p-3.5 backdrop-blur-sm">
-                    <p className="text-[11px] font-semibold text-white/80">Live Session Timer</p>
-                    <p className="mt-0.5 text-2xl font-black tracking-tight">42:18 / 60:00</p>
+                  <div className="mt-5">
+                    <p className="text-[11px] font-semibold text-[#5A5E72]">Command Dashboard</p>
+                    <p className="text-base font-black text-[#14151F]">Welcome back, Shivam</p>
+                    <p className="text-[11px] font-medium text-[#6D5DFB]">Full-Stack Master · Day 18/30</p>
+                  </div>
+                  <div className="mt-4 rounded-2xl border border-[#6D5DFB]/12 bg-[#F8F7FF] p-3.5">
+                    <p className="text-[11px] font-bold text-[#6D5DFB]">18-Day Zero-Skip Streak</p>
+                    <div className="mt-2.5 grid grid-cols-2 gap-2">
+                      <div className="rounded-xl bg-white p-2.5 text-center shadow-xs">
+                        <p className="text-base font-black text-[#14151F]">60m</p>
+                        <p className="text-[10px] text-[#5A5E72]">Today Focus</p>
+                      </div>
+                      <div className="rounded-xl bg-white p-2.5 text-center shadow-xs">
+                        <p className="text-base font-black text-[#10B981]">0m</p>
+                        <p className="text-[10px] text-[#5A5E72]">Penalty</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-3 rounded-2xl border border-[#6D5DFB]/12 bg-white p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#5A5E72]">
+                      Up Next
+                    </p>
+                    <p className="mt-1 text-xs font-bold text-[#14151F]">
+                      Day 18: Server Actions &amp; Auth
+                    </p>
+                    <p className="mt-1 text-[11px] text-[#5A5E72]">
+                      YouTube + Docs + 10m AI Gate
+                    </p>
                   </div>
                 </div>
-                <div className="space-y-2.5 bg-white p-4">
-                  <div className="flex items-center justify-between rounded-xl bg-[#F8F7FF] px-3 py-2 text-xs">
-                    <span className="font-semibold text-[#5A5E72]">Focus Lock</span>
-                    <span className="font-extrabold text-[#6D5DFB]">Active</span>
-                  </div>
-                  <div className="flex items-center justify-between rounded-xl bg-[#F8F7FF] px-3 py-2 text-xs">
-                    <span className="font-semibold text-[#5A5E72]">Mastery Gate</span>
-                    <span className="font-extrabold text-[#10B981]">50%+</span>
-                  </div>
-                </div>
+                <div className="mx-auto mt-4 h-1 w-24 rounded-full bg-[#14151F]/20" />
               </div>
 
-              {/* Right Tilted Phone (+8deg): 50% AI Mastery Gate */}
-              <div className="relative z-10 w-full max-w-[255px] rounded-[2.4rem] border-[5px] border-[#14151F] bg-white p-4 text-left shadow-xl md:-ml-8 md:translate-y-6 md:rotate-8">
-                <div className="flex items-center justify-between text-[10px] font-bold text-[#5A5E72]">
-                  <span>9:41</span>
-                  <span className="h-3 w-12 rounded-full bg-[#14151F]" />
-                  <span>100%</span>
+              {/* Center Full-Height Upright Phone (z-20): Active Focus Lock */}
+              <div className="relative z-20 flex min-h-[500px] w-full max-w-[295px] flex-col justify-between overflow-hidden rounded-[2.8rem] border-[6px] border-[#14151F] bg-white text-left shadow-[0_28px_70px_-15px_rgba(91,75,235,0.35)]">
+                <div>
+                  <div
+                    className="px-5 pb-6 pt-3.5 text-white"
+                    style={{
+                      background: "linear-gradient(160deg, #7C6DFB 0%, #5848E5 100%)",
+                    }}
+                  >
+                    <div className="flex items-center justify-between text-[10px] font-bold text-white/90">
+                      <span>9:41</span>
+                      <span className="h-4 w-20 rounded-full bg-[#14151F]" />
+                      <span>100%</span>
+                    </div>
+                    <p className="mt-5 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/85">
+                      <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                      Locked by Zidd4You
+                    </p>
+                    <h2 className="mt-1 text-xl font-black">Active Focus Lock</h2>
+                    <div className="mt-4 rounded-2xl bg-white/15 p-3.5 backdrop-blur-sm">
+                      <p className="text-[11px] font-semibold text-white/80">Live Session Timer</p>
+                      <p className="mt-0.5 text-2xl font-black tracking-tight">42:18 / 60:00</p>
+                      <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/25">
+                        <div className="h-full w-[70%] rounded-full bg-white" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2.5 bg-white p-4">
+                    <div className="flex items-center justify-between rounded-xl bg-[#F8F7FF] px-3.5 py-2.5 text-xs">
+                      <span className="font-semibold text-[#5A5E72]">Focus Lock</span>
+                      <span className="font-extrabold text-[#6D5DFB]">Active</span>
+                    </div>
+                    <div className="flex items-center justify-between rounded-xl bg-[#F8F7FF] px-3.5 py-2.5 text-xs">
+                      <span className="font-semibold text-[#5A5E72]">Mastery Gate</span>
+                      <span className="font-extrabold text-[#10B981]">50%+</span>
+                    </div>
+                    <div className="flex items-center justify-between rounded-xl bg-[#F8F7FF] px-3.5 py-2.5 text-xs">
+                      <span className="font-semibold text-[#5A5E72]">Tab Violations</span>
+                      <span className="font-extrabold text-[#14151F]">0</span>
+                    </div>
+                  </div>
                 </div>
-                <div className="mt-4 flex items-center justify-between">
-                  <p className="text-[11px] font-bold text-[#5A5E72]">50% AI Mastery Gate</p>
-                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-[#10B981]">
-                    PASSED
-                  </span>
-                </div>
-                <p className="mt-2 text-xl font-black text-[#14151F]">AI Score: 92%</p>
-                <div className="mt-3 rounded-2xl border border-[#6D5DFB]/12 bg-[#F8F7FF] p-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6D5DFB]">
-                    Verified Portfolio
+                <div className="mx-auto mb-3 h-1 w-24 rounded-full bg-[#14151F]/20" />
+              </div>
+
+              {/* Right Full-Height Tilted Phone (+6deg): 50% AI Mastery Gate */}
+              <div className="relative z-10 flex min-h-[450px] w-full max-w-[270px] flex-col justify-between rounded-[2.6rem] border-[6px] border-[#14151F] bg-white p-4 text-left shadow-xl md:-ml-8 md:translate-y-4 md:rotate-6">
+                <div>
+                  <div className="flex items-center justify-between text-[10px] font-bold text-[#5A5E72]">
+                    <span>9:41</span>
+                    <span className="h-3.5 w-14 rounded-full bg-[#14151F]" />
+                    <span>100%</span>
+                  </div>
+                  <div className="mt-5 flex items-center justify-between">
+                    <p className="text-[11px] font-bold text-[#5A5E72]">50% AI Mastery Gate</p>
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-[#10B981]">
+                      PASSED
+                    </span>
+                  </div>
+                  <p className="mt-2 text-2xl font-black text-[#14151F]">AI Score: 92%</p>
+                  <p className="mt-1 text-[11px] text-[#5A5E72]">
+                    Next topic unlocked automatically
                   </p>
-                  <p className="mt-0.5 truncate text-xs font-bold text-[#14151F]">
-                    shivam.zidd4you.com
-                  </p>
+
+                  <div className="mt-4 space-y-2 rounded-2xl bg-[#F8F7FF] p-3 border border-[#6D5DFB]/12">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-[#5A5E72]">Code Clarity</span>
+                      <span className="font-bold text-[#14151F]">94%</span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-[#5A5E72]">Execution</span>
+                      <span className="font-bold text-[#10B981]">90%</span>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 rounded-2xl border border-[#6D5DFB]/12 bg-white p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6D5DFB]">
+                      Verified Portfolio
+                    </p>
+                    <p className="mt-0.5 truncate text-xs font-bold text-[#14151F]">
+                      shivam.zidd4you.com
+                    </p>
+                    <p className="mt-1 font-mono text-[10px] text-[#5A5E72]">
+                      Z4Y-2026-8F3A9C
+                    </p>
+                  </div>
                 </div>
+                <div className="mx-auto mt-4 h-1 w-24 rounded-full bg-[#14151F]/20" />
               </div>
             </div>
           </div>
