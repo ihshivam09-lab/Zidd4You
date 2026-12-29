@@ -139,7 +139,7 @@ export default function App() {
       <section id="top" className="relative z-20 mx-auto max-w-6xl px-4 pb-16 pt-12 text-center sm:px-6 sm:pt-16">
         <div className="inline-flex items-center gap-2 rounded-full border border-[#6D5DFB]/15 bg-white px-4 py-1.5 text-xs font-bold tracking-wider text-[#6D5DFB] shadow-sm">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          USE 1 · SAVE 1 · LEARN 1 · EARN 1
+          USE 1 H · SAVE 1 Y · LEARN 1 S · EARN 1 L
         </div>
 
         <h1 className="mx-auto mt-6 max-w-3xl text-[clamp(2.4rem,5.5vw,4.15rem)] font-black leading-[1.06] tracking-tight text-[#14151F]">
@@ -165,6 +165,43 @@ export default function App() {
           >
             Open Dashboard
           </Link>
+        </div>
+
+        {/* 4-Pillar Breakdown Cards */}
+        <div className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              code: "USE 1 H",
+              title: "Use 1 Hour Daily",
+              desc: "Strict zero-skip Focus Lock with stacked accountability",
+            },
+            {
+              code: "SAVE 1 Y",
+              title: "Save 1 Year to Start Earning",
+              desc: "Skip years of random tutorials—go from zero to client-ready within 1 year",
+            },
+            {
+              code: "LEARN 1 S",
+              title: "Learn 1 Skill",
+              desc: "30-day, 3-month, or 6-month roadmap verified by the 50% AI Mastery Gate",
+            },
+            {
+              code: "EARN 1 L",
+              title: "Earn Your 1st ₹1 Lakh",
+              desc: "Unlock your verified portfolio & AI Client Automation Suite to land real clients",
+            },
+          ].map((pillar) => (
+            <article
+              key={pillar.code}
+              className="rounded-2xl border border-[#6D5DFB]/12 bg-white p-5 shadow-[0_20px_50px_-15px_rgba(91,75,235,0.12)] transition hover:border-[#6D5DFB]/30"
+            >
+              <span className="inline-block rounded-full bg-[#EFEDFF] px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-[#6D5DFB]">
+                {pillar.code}
+              </span>
+              <h2 className="mt-3 text-base font-extrabold text-[#14151F]">{pillar.title}</h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#5A5E72]">{pillar.desc}</p>
+            </article>
+          ))}
         </div>
 
         {/* Interactive Phone Showcase + Floating Status Cards */}
