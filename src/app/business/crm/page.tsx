@@ -6,6 +6,7 @@ import { Lock, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { AppShell } from "@/components/AppShell";
 import { PIPELINE_STAGES } from "@/lib/business-guard";
 import { getFirebaseAuth } from "@/lib/firebase/client";
 import type { PipelineStage } from "@/types/database";
@@ -76,24 +77,27 @@ export default function BusinessCrmPage() {
 
   if (lockedReason) {
     return (
-      <section className="mx-auto max-w-2xl px-4 py-16 text-center">
-        <div className="rounded-3xl border border-red-600/50 bg-zinc-950 p-8">
-          <Lock className="mx-auto h-10 w-10 text-red-500" aria-hidden="true" />
-          <h1 className="mt-4 text-2xl font-black text-white">Client CRM Locked</h1>
-          <p className="mt-2 text-sm text-zinc-300">{lockedReason}</p>
-          <Link
-            href="/dashboard"
-            className="mt-6 inline-flex min-h-[44px] items-center rounded-2xl bg-red-600 px-6 text-sm font-bold text-white"
-          >
-            Return to Training
-          </Link>
-        </div>
-      </section>
+      <AppShell>
+        <section className="mx-auto max-w-2xl px-4 py-16 text-center">
+          <div className="rounded-3xl border border-red-600/50 bg-[#102E21] p-8">
+            <Lock className="mx-auto h-10 w-10 text-red-500" aria-hidden="true" />
+            <h1 className="mt-4 text-2xl font-black text-white">Client CRM Locked</h1>
+            <p className="mt-2 text-sm text-zinc-300">{lockedReason}</p>
+            <Link
+              href="/dashboard"
+              className="mt-6 inline-flex min-h-[44px] items-center rounded-2xl bg-red-600 px-6 text-sm font-bold text-white"
+            >
+              Return to Training
+            </Link>
+          </div>
+        </section>
+      </AppShell>
     );
   }
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <AppShell hasPortfolio={true}>
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-600/60 bg-red-600/15 text-xs font-black tracking-widest text-red-500">
@@ -184,5 +188,6 @@ export default function BusinessCrmPage() {
         })}
       </div>
     </section>
+    </AppShell>
   );
 }

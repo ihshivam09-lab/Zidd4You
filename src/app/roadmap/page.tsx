@@ -5,6 +5,7 @@ import { CheckCircle2, Lock, PlusCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { AppShell } from "@/components/AppShell";
 import { getFirebaseAuth } from "@/lib/firebase/client";
 
 interface RoadmapData {
@@ -45,16 +46,19 @@ export default function RoadmapPage() {
 
   if (!roadmap) {
     return (
-      <section className="mx-auto max-w-5xl px-4 py-16 text-center text-zinc-400">
-        Loading your curriculum roadmap...
-      </section>
+      <AppShell>
+        <section className="mx-auto max-w-5xl px-4 py-16 text-center text-[#A3B8AE]">
+          Loading your curriculum roadmap...
+        </section>
+      </AppShell>
     );
   }
 
   const visibleDays = Array.from({ length: Math.min(30, roadmap.total_days) }, (_, i) => i + 1);
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <AppShell>
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-zinc-400">
@@ -126,5 +130,6 @@ export default function RoadmapPage() {
         })}
       </div>
     </section>
+    </AppShell>
   );
 }

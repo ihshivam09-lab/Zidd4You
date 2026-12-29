@@ -17,6 +17,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { AppShell } from "@/components/AppShell";
 import { getFirebaseAuth, getFirebaseStorage } from "@/lib/firebase/client";
 import type { SubmissionType } from "@/types/database";
 
@@ -177,9 +178,11 @@ export default function HomeworkGatePage() {
 
   if (!ctx) {
     return (
-      <section className="mx-auto max-w-3xl px-4 py-16 text-center text-zinc-400">
-        Loading 10-minute Verification Gate...
-      </section>
+      <AppShell>
+        <section className="mx-auto max-w-3xl px-4 py-16 text-center text-[#A3B8AE]">
+          Loading 10-minute Verification Gate...
+        </section>
+      </AppShell>
     );
   }
 
@@ -188,7 +191,8 @@ export default function HomeworkGatePage() {
   const studyLocked = ctx.completedMinutes < ctx.targetMinutes;
 
   return (
-    <section className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <AppShell>
+      <section className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <Link
         href="/dashboard"
         className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-zinc-400 hover:text-white"
@@ -393,5 +397,6 @@ export default function HomeworkGatePage() {
         )}
       </div>
     </section>
+    </AppShell>
   );
 }

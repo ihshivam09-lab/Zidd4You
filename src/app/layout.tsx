@@ -68,7 +68,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`dark ${plusJakarta.className}`}>
-      <body className="flex min-h-screen flex-col bg-[#09090B] text-zinc-50">
+      <body className="flex min-h-screen flex-col bg-[#071710] text-[#F8F7F4]">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

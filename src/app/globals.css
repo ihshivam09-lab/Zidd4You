@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --bg-base: #09090b;
-  --fg-base: #fafafa;
+  --bg-base: #071710;
+  --fg-base: #f8f7f4;
+  --gold-accent: #d4af37;
   --crimson-alert: #dc2626;
   --emerald-pass: #10b981;
 }
