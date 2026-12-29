@@ -1,5 +1,5 @@
-import { ZiddLandingClient } from "@/components/landing/ZiddLandingClient";
+import { TaskStyleLanding } from "@/components/landing/TaskStyleLanding";
 
 export default function HomePage() {
-  return <ZiddLandingClient />;
+  return <TaskStyleLanding />;
 }
