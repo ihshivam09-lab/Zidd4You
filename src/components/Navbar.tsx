@@ -9,7 +9,6 @@ import { ZiddLogoMark } from "@/components/landing/ZiddLogoMark";
 const NAV_LINKS = [
   { href: "/pricing", label: "Pricing" },
   { href: "/contact", label: "Contact" },
-  { href: "/login", label: "Sign In" },
 ];
 
 const APP_SHELL_PREFIXES = ["/dashboard", "/roadmap", "/business", "/focus"];

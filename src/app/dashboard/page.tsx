@@ -63,7 +63,7 @@ export default function DashboardPage() {
     const auth = getFirebaseAuth();
     const unsub = onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        router.replace("/login");
+        router.replace("/signup");
         return;
       }
       try {

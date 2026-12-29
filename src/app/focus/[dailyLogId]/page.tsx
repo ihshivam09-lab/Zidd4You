@@ -26,7 +26,7 @@ export default function FocusSessionPage() {
     const auth = getFirebaseAuth();
     const unsub = onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        router.replace("/login");
+        router.replace("/signup");
         return;
       }
       const token = await user.getIdToken();

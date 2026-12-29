@@ -37,7 +37,7 @@ export default function OnboardingPage() {
       const auth = getFirebaseAuth();
       const unsub = onAuthStateChanged(auth, (user) => {
         if (!user) {
-          router.replace("/login");
+          router.replace("/signup");
           return;
         }
         if (user.displayName && !fullName) {
@@ -64,7 +64,7 @@ export default function OnboardingPage() {
       const auth = getFirebaseAuth();
       const user = auth.currentUser;
       if (!user) {
-        router.replace("/login");
+        router.replace("/signup");
         return;
       }
 

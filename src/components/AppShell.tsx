@@ -54,7 +54,7 @@ export function AppShell({ children, username, hasPortfolio = false }: AppShellP
 
   async function handleSignOut() {
     await signOut(getFirebaseAuth());
-    router.replace("/login");
+    router.replace("/signup");
   }
 
   return (

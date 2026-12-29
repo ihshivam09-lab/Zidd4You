@@ -14,7 +14,7 @@ export default function EntryPortalPage() {
       const auth = getFirebaseAuth();
       const unsub = onAuthStateChanged(auth, async (user) => {
         if (!user) {
-          router.replace("/login");
+          router.replace("/signup");
           return;
         }
         try {
@@ -34,7 +34,7 @@ export default function EntryPortalPage() {
       });
       return () => unsub();
     } catch {
-      router.replace("/login");
+      router.replace("/signup");
     }
   }, [router]);
 

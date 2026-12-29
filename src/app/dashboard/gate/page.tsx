@@ -73,7 +73,7 @@ export default function HomeworkGatePage() {
     const auth = getFirebaseAuth();
     const unsub = onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        router.replace("/login");
+        router.replace("/signup");
         return;
       }
       const token = await user.getIdToken();
@@ -131,7 +131,7 @@ export default function HomeworkGatePage() {
     try {
       const user = getFirebaseAuth().currentUser;
       if (!user) {
-        router.replace("/login");
+        router.replace("/signup");
         return;
       }
 

@@ -7,7 +7,6 @@ import {
   updateProfile,
 } from "firebase/auth";
 import { ArrowRight, Lock } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { getFirebaseAuth, googleAuthProvider } from "@/lib/firebase/client";
@@ -164,13 +163,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       </button>
 
       <p className="mt-6 text-center text-sm text-zinc-400">
-        {isSignup ? "Already committed? " : "New to Zidd4You? "}
-        <Link
-          href={isSignup ? "/login" : "/signup"}
-          className="font-semibold text-red-400 hover:underline"
-        >
-          {isSignup ? "Sign In" : "Create Account"}
-        </Link>
+        Start your zero-skip roadmap today.
       </p>
     </div>
   );
