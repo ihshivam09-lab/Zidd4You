@@ -19,7 +19,7 @@ export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  if (APP_SHELL_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+  if (pathname === "/" || APP_SHELL_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     return null;
   }
 

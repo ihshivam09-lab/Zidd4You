@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { ZiddLandingClient } from "@/components/landing/ZiddLandingClient";
 
 export default function HomePage() {
-  redirect("/dashboard");
+  return <ZiddLandingClient />;
 }
