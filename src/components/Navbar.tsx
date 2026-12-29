@@ -7,8 +7,10 @@ import { useState } from "react";
 import { ZiddLogoMark } from "@/components/landing/ZiddLogoMark";
 
 const NAV_LINKS = [
-  { href: "/pricing", label: "Pricing" },
-  { href: "/contact", label: "Contact" },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/roadmap", label: "Roadmap" },
+  { href: "/u/shivam", label: "Portfolio" },
+  { href: "/business/crm", label: "Business" },
 ];
 
 const APP_SHELL_PREFIXES = ["/dashboard", "/roadmap", "/business", "/focus"];
@@ -25,7 +27,7 @@ export function Navbar() {
     <header
       className="sticky top-0 z-50 border-b backdrop-blur-md"
       style={{
-        backgroundColor: "rgba(7, 23, 16, 0.9)",
+        backgroundColor: "rgba(7, 23, 16, 0.92)",
         borderColor: "rgba(212, 175, 55, 0.16)",
       }}
     >
@@ -34,7 +36,7 @@ export function Navbar() {
         className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6"
       >
         <Link
-          href="/"
+          href="/dashboard"
           className="inline-flex min-h-[44px] items-center gap-2.5 text-lg font-extrabold tracking-tight text-[#F8F7F4]"
         >
           <ZiddLogoMark size={32} />
@@ -43,7 +45,6 @@ export function Navbar() {
           </span>
         </Link>
 
-        {/* Desktop Links */}
         <div className="hidden items-center gap-6 md:flex">
           {NAV_LINKS.map((item) => (
             <Link
@@ -54,18 +55,8 @@ export function Navbar() {
               {item.label}
             </Link>
           ))}
-          <Link
-            href="/onboarding"
-            className="inline-flex min-h-[44px] items-center rounded-xl px-5 text-sm font-bold text-[#071710] transition hover:brightness-105"
-            style={{
-              background: "linear-gradient(135deg, #F3E5AB 0%, #D4AF37 100%)",
-            }}
-          >
-            Start Roadmap
-          </Link>
         </div>
 
-        {/* Mobile Hamburger (>= 44x44px touch target) */}
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
@@ -77,12 +68,11 @@ export function Navbar() {
         </button>
       </nav>
 
-      {/* Mobile Drawer */}
       {open && (
         <div
           className="border-t px-4 py-4 md:hidden"
           style={{
-            backgroundColor: "#0A2218",
+            backgroundColor: "#0F2E20",
             borderColor: "rgba(212, 175, 55, 0.2)",
           }}
         >
@@ -92,21 +82,11 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="flex min-h-[44px] items-center rounded-xl px-3 text-base font-medium text-[#F8F7F4] hover:bg-[#103827]"
+                className="flex min-h-[44px] items-center rounded-xl px-3 text-base font-medium text-[#F8F7F4] hover:bg-[#071710]"
               >
                 {item.label}
               </Link>
             ))}
-            <Link
-              href="/onboarding"
-              onClick={() => setOpen(false)}
-              className="mt-2 flex min-h-[44px] items-center justify-center rounded-xl px-4 text-base font-bold text-[#071710]"
-              style={{
-                background: "linear-gradient(135deg, #F3E5AB 0%, #D4AF37 100%)",
-              }}
-            >
-              Start Roadmap
-            </Link>
           </div>
         </div>
       )}

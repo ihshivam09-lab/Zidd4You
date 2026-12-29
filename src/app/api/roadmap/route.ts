@@ -1,15 +1,27 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { demoGetRoadmap } from "@/lib/demo-store";
+import { demoGetRoadmap, demoOnboard } from "@/lib/demo-store";
 import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { resolveRequestUser } from "@/lib/request-user";
 import { redactSecrets } from "@/lib/security";
 
 export async function GET(request: NextRequest) {
   try {
-    const { uid } = await resolveRequestUser(request);
+    const { uid, username, displayName, timezone } = await resolveRequestUser(request);
 
     if (!isFirebaseAdminConfigured()) {
-      return NextResponse.json(demoGetRoadmap(uid), { status: 200 });
+      let rm = demoGetRoadmap(uid);
+      if (rm.needsOnboarding) {
+        demoOnboard({
+          uid,
+          username,
+          fullName: displayName,
+          skillSlug: "fullstack-web",
+          level: "master",
+          timezone,
+        });
+        rm = demoGetRoadmap(uid);
+      }
+      return NextResponse.json(rm, { status: 200 });
     }
 
     const db = getAdminDb();

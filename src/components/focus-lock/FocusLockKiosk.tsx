@@ -165,7 +165,7 @@ export function FocusLockKiosk({
   }
 
   return (
-    <div className="min-h-screen bg-[#09090B] px-4 py-6 text-zinc-50 sm:px-8">
+    <div className="min-h-screen bg-[#071710] px-4 py-6 text-[#F8F7F4] sm:px-8">
       {/* Blocking overlay if session started but fullscreen exited or tab hidden */}
       {sessionActive && (!isFullscreen || !isTabVisible) && !isCompleted && (
         <div
@@ -194,7 +194,7 @@ export function FocusLockKiosk({
 
       <div className="mx-auto max-w-6xl">
         {/* Top Focus Bar */}
-        <div className="flex flex-col gap-4 rounded-3xl border border-zinc-800 bg-zinc-950 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 rounded-3xl border border-[#D4AF37]/20 bg-[#0F2E20] p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-600/60 bg-red-600/15 text-xs font-black tracking-widest text-red-500">
               Z4U
@@ -248,7 +248,7 @@ export function FocusLockKiosk({
 
         {/* Main Learning Workspace */}
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
-          <div className="rounded-3xl border border-zinc-800 bg-zinc-950 p-4 lg:col-span-2">
+          <div className="rounded-3xl border border-[#D4AF37]/20 bg-[#0F2E20] p-4 lg:col-span-2">
             {youtubeId ? (
               <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black">
                 <iframe
@@ -297,7 +297,7 @@ export function FocusLockKiosk({
             </div>
           </div>
 
-          <aside className="space-y-4 rounded-3xl border border-zinc-800 bg-zinc-950 p-5">
+          <aside className="space-y-4 rounded-3xl border border-[#D4AF37]/20 bg-[#0F2E20] p-5">
             <h2 className="text-base font-bold text-white">Curated Learning Feed</h2>
             <ul className="space-y-3">
               {resources.map((res, idx) => (

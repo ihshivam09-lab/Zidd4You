@@ -45,6 +45,33 @@ export default async function PublicPortfolioPage(props: {
   const { username } = await props.params;
   const data = await fetchPublicPortfolioByUsername(username);
   if (!data) {
+    if (username.toLowerCase() === "shivam") {
+      return (
+        <section className="mx-auto max-w-2xl px-4 py-16 text-center">
+          <div className="rounded-3xl border border-[#D4AF37]/25 bg-[#0F2E20] p-8 sm:p-10">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#D4AF37]">
+              Portfolio Preview • @shivam
+            </p>
+            <h1 className="mt-3 text-2xl font-black text-[#F8F7F4] sm:text-3xl">
+              Mastery Certificate Pending
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-[#A3B8AE]">
+              Your verified portfolio and cryptographic Zidd4You certificate will publish here
+              automatically once you complete your active roadmap and pass the final Mastery Gate.
+            </p>
+            <Link
+              href="/dashboard"
+              className="mt-6 inline-flex min-h-[44px] items-center rounded-2xl px-6 text-sm font-bold text-[#071710]"
+              style={{
+                background: "linear-gradient(135deg, #F3E5AB 0%, #D4AF37 100%)",
+              }}
+            >
+              Back to Dashboard
+            </Link>
+          </div>
+        </section>
+      );
+    }
     notFound();
   }
 

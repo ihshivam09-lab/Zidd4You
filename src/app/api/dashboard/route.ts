@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { demoGetDashboard } from "@/lib/demo-store";
+import { demoGetDashboard, demoOnboard } from "@/lib/demo-store";
 import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { resolveRequestUser } from "@/lib/request-user";
 import { formatLocalDate } from "@/lib/roadmap-generator";
@@ -8,10 +8,22 @@ import { redactSecrets } from "@/lib/security";
 
 export async function GET(request: NextRequest) {
   try {
-    const { uid } = await resolveRequestUser(request);
+    const { uid, username, displayName, timezone } = await resolveRequestUser(request);
 
     if (!isFirebaseAdminConfigured()) {
-      return NextResponse.json(demoGetDashboard(uid), { status: 200 });
+      let dash = demoGetDashboard(uid);
+      if (dash.needsOnboarding) {
+        demoOnboard({
+          uid,
+          username,
+          fullName: displayName,
+          skillSlug: "fullstack-web",
+          level: "master",
+          timezone,
+        });
+        dash = demoGetDashboard(uid);
+      }
+      return NextResponse.json(dash, { status: 200 });
     }
 
     const db = getAdminDb();
