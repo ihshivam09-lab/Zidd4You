@@ -1,11 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getAdminDb } from "@/lib/firebase/admin";
+import { demoGetRoadmap } from "@/lib/demo-store";
+import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { resolveRequestUser } from "@/lib/request-user";
 import { redactSecrets } from "@/lib/security";
 
 export async function GET(request: NextRequest) {
   try {
     const { uid } = await resolveRequestUser(request);
+
+    if (!isFirebaseAdminConfigured()) {
+      return NextResponse.json(demoGetRoadmap(uid), { status: 200 });
+    }
+
     const db = getAdminDb();
 
     const roadmapsSnap = await db

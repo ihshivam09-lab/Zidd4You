@@ -1,4 +1,5 @@
-import { getAdminDb } from "@/lib/firebase/admin";
+import { demoGetCertificate, demoGetPublicPortfolio } from "@/lib/demo-store";
+import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import type { FeaturedProject } from "@/lib/portfolio-generator";
 
 export interface PublicPortfolioView {
@@ -18,6 +19,23 @@ export async function fetchPublicPortfolioByUsername(
   username: string
 ): Promise<PublicPortfolioView | null> {
   try {
+    if (!isFirebaseAdminConfigured()) {
+      const demo = demoGetPublicPortfolio(username);
+      if (!demo) return null;
+      const p = demo.portfolio;
+      return {
+        username: String(p.username),
+        graduateName: demo.graduateName,
+        skillTitle: demo.skillTitle,
+        level: demo.level,
+        certificateCode: String(p.certificate_code),
+        totalVerifiedHours: Number(p.total_verified_hours ?? 0),
+        longestStreak: Number(p.longest_streak ?? 0),
+        avgAiScore: Number(p.avg_ai_score ?? 0),
+        featuredProjects: (p.featured_projects as FeaturedProject[]) ?? [],
+        issuedAt: String(p.issued_at),
+      };
+    }
     const db = getAdminDb();
     const snap = await db
       .collection("portfolios")
@@ -55,6 +73,23 @@ export async function fetchCertificateByCode(
   certificateCode: string
 ): Promise<PublicPortfolioView | null> {
   try {
+    if (!isFirebaseAdminConfigured()) {
+      const demo = demoGetCertificate(certificateCode);
+      if (!demo) return null;
+      const p = demo.portfolio;
+      return {
+        username: String(p.username),
+        graduateName: demo.graduateName,
+        skillTitle: demo.skillTitle,
+        level: demo.level,
+        certificateCode: String(p.certificate_code),
+        totalVerifiedHours: Number(p.total_verified_hours ?? 0),
+        longestStreak: Number(p.longest_streak ?? 0),
+        avgAiScore: Number(p.avg_ai_score ?? 0),
+        featuredProjects: (p.featured_projects as FeaturedProject[]) ?? [],
+        issuedAt: String(p.issued_at),
+      };
+    }
     const db = getAdminDb();
     const snap = await db
       .collection("portfolios")

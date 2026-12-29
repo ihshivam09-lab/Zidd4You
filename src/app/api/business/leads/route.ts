@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireCertifiedGraduate } from "@/lib/business-server";
-import { getAdminDb } from "@/lib/firebase/admin";
+import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { resolveRequestUser } from "@/lib/request-user";
 import { redactSecrets } from "@/lib/security";
 
@@ -10,6 +10,15 @@ export async function GET(request: NextRequest) {
     const gate = await requireCertifiedGraduate(uid);
     if (!gate.ok) {
       return NextResponse.json({ error: gate.error }, { status: gate.status });
+    }
+
+    if (!isFirebaseAdminConfigured() && "demoLeads" in gate) {
+      return NextResponse.json({
+        leads: gate.demoLeads,
+        skillTitle: gate.roadmap.skill_title,
+        certificateCode: gate.portfolio.certificate_code,
+        username: gate.portfolio.username,
+      });
     }
 
     const db = getAdminDb();

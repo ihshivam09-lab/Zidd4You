@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getAdminDb } from "@/lib/firebase/admin";
+import { demoGetDashboard } from "@/lib/demo-store";
+import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { resolveRequestUser } from "@/lib/request-user";
 import { formatLocalDate } from "@/lib/roadmap-generator";
 import { ensureTodayDailyLog } from "@/lib/rollover-service";
@@ -8,6 +9,11 @@ import { redactSecrets } from "@/lib/security";
 export async function GET(request: NextRequest) {
   try {
     const { uid } = await resolveRequestUser(request);
+
+    if (!isFirebaseAdminConfigured()) {
+      return NextResponse.json(demoGetDashboard(uid), { status: 200 });
+    }
+
     const db = getAdminDb();
 
     const [userSnap, portfolioSnap] = await Promise.all([

@@ -15,11 +15,11 @@ const LEVELS: { id: ProficiencyLevel; label: string; days: number; desc: string 
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const [username, setUsername] = useState("");
-  const [fullName, setFullName] = useState("");
+  const [username, setUsername] = useState("shivam");
+  const [fullName, setFullName] = useState("Shivam");
   const [skillSlug, setSkillSlug] = useState(SKILL_CATALOG[0]!.slug);
   const [level, setLevel] = useState<ProficiencyLevel>("beginner");
-  const [timezone, setTimezone] = useState("UTC");
+  const [timezone, setTimezone] = useState("Asia/Kolkata");
   const [pledged, setPledged] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);

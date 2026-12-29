@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { evaluateHomeworkWithRouter } from "@/lib/ai/router";
-import { getAdminDb } from "@/lib/firebase/admin";
+import { demoEvaluateHomework, demoGetDashboard } from "@/lib/demo-store";
+import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { evaluateMasteryGate } from "@/lib/mastery-gate";
 import { buildVerifiedPortfolio } from "@/lib/portfolio-generator";
 import { resolveRequestUser } from "@/lib/request-user";
@@ -21,6 +22,46 @@ export async function POST(request: NextRequest) {
     }
 
     const { dailyLogId, lessonId, submissionType, content, fileUrl } = parsed.data;
+
+    if (!isFirebaseAdminConfigured()) {
+      const dash = demoGetDashboard(uid);
+      if (dash.needsOnboarding || !dash.todayLog || !dash.lesson) {
+        return NextResponse.json({ error: "Daily log not found" }, { status: 404 });
+      }
+      if (dash.todayLog.completed_study_minutes < dash.todayLog.target_study_minutes) {
+        return NextResponse.json(
+          { error: "Complete your required Focus Lock minutes before submitting homework." },
+          { status: 403 }
+        );
+      }
+      const aiResult = await evaluateHomeworkWithRouter({
+        lessonTitle: dash.lesson.title,
+        homeworkPrompt: dash.lesson.homework_prompt,
+        submissionType,
+        content,
+        fileUrl,
+      });
+      const evaluated = demoEvaluateHomework({
+        uid,
+        dailyLogId,
+        lessonId,
+        submissionType,
+        content,
+        fileUrl,
+        provider: aiResult.provider,
+        score: aiResult.score,
+        feedback: aiResult.feedback,
+      });
+      return NextResponse.json({
+        ok: true,
+        submissionId: evaluated.submissionId,
+        provider: aiResult.provider,
+        score: aiResult.score,
+        feedback: aiResult.feedback,
+        gate: evaluated.gate,
+      });
+    }
+
     const db = getAdminDb();
 
     const logSnap = await db.collection("daily_logs").doc(dailyLogId).get();

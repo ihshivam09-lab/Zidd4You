@@ -6,12 +6,13 @@ import {
   LayoutDashboard,
   Lock,
   Map,
-  PlusCircle,
+  RotateCcw,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { ZiddLogoMark } from "@/components/landing/ZiddLogoMark";
+import { getGuestHeaders } from "@/lib/guest-session";
 
 interface AppShellProps {
   children: ReactNode;
@@ -21,6 +22,12 @@ interface AppShellProps {
 
 export function AppShell({ children, username, hasPortfolio = false }: AppShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  async function handleResetDemo() {
+    await fetch("/api/demo/reset", { method: "POST", headers: getGuestHeaders() });
+    router.push("/onboarding");
+  }
 
   const navItems = [
     {
@@ -100,13 +107,14 @@ export function AppShell({ children, username, hasPortfolio = false }: AppShellP
           </nav>
         </div>
 
-        <Link
-          href="/onboarding"
+        <button
+          type="button"
+          onClick={handleResetDemo}
           className="flex min-h-[44px] items-center gap-2.5 rounded-2xl border border-[#D4AF37]/20 px-3.5 text-sm font-semibold text-[#A3B8AE] hover:bg-[#102E21] hover:text-[#F8F7F4]"
         >
-          <PlusCircle className="h-4 w-4" aria-hidden="true" />
-          New Roadmap
-        </Link>
+          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          Reset Demo / Switch Track
+        </button>
       </aside>
 
       {/* Main Content */}
@@ -125,13 +133,14 @@ export function AppShell({ children, username, hasPortfolio = false }: AppShellP
               Zidd<span className="text-[#D4AF37]">4</span>You
             </span>
           </Link>
-          <Link
-            href="/onboarding"
-            aria-label="New Roadmap"
+          <button
+            type="button"
+            onClick={handleResetDemo}
+            aria-label="Reset Demo / Switch Track"
             className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#D4AF37]/20 text-[#A3B8AE]"
           >
-            <PlusCircle className="h-4 w-4" />
-          </Link>
+            <RotateCcw className="h-4 w-4" />
+          </button>
         </header>
 
         <div className="flex-1 overflow-x-hidden">{children}</div>

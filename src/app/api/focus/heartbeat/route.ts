@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getAdminDb } from "@/lib/firebase/admin";
+import { demoRecordHeartbeat } from "@/lib/demo-store";
+import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { computeHeartbeatCredit } from "@/lib/focus-session";
 import { resolveRequestUser } from "@/lib/request-user";
 import { redactSecrets } from "@/lib/security";
@@ -20,6 +21,18 @@ export async function POST(request: NextRequest) {
 
     const { dailyLogId, isFullscreen, isTabVisible, isActiveInput, isVideoPlaying } =
       parsed.data;
+
+    if (!isFirebaseAdminConfigured()) {
+      const demo = demoRecordHeartbeat({
+        uid,
+        dailyLogId,
+        isFullscreen,
+        isTabVisible,
+        isActiveInput,
+        isVideoPlaying,
+      });
+      return NextResponse.json({ ok: true, ...demo });
+    }
 
     const db = getAdminDb();
     const logRef = db.collection("daily_logs").doc(dailyLogId);

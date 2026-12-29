@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getAdminDb } from "@/lib/firebase/admin";
+import { demoOnboard } from "@/lib/demo-store";
+import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { resolveRequestUser } from "@/lib/request-user";
 import { buildInitialRoadmapPayload } from "@/lib/roadmap-generator";
 import { redactSecrets } from "@/lib/security";
@@ -19,6 +20,19 @@ export async function POST(request: NextRequest) {
     }
 
     const { username, fullName, skillSlug, level, timezone } = parsed.data;
+
+    if (!isFirebaseAdminConfigured()) {
+      const demo = demoOnboard({
+        uid,
+        username,
+        fullName,
+        skillSlug,
+        level,
+        timezone,
+      });
+      return NextResponse.json({ ok: true, ...demo }, { status: 201 });
+    }
+
     const db = getAdminDb();
 
     // Check username uniqueness

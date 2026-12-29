@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { PIPELINE_STAGES } from "@/lib/business-guard";
 import { requireCertifiedGraduate } from "@/lib/business-server";
-import { getAdminDb } from "@/lib/firebase/admin";
+import { demoUpdateLead } from "@/lib/demo-store";
+import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { resolveRequestUser } from "@/lib/request-user";
 import { redactSecrets } from "@/lib/security";
 
@@ -28,6 +29,26 @@ export async function PATCH(
     const parsed = patchLeadSchema.safeParse(rawBody);
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid CRM update payload" }, { status: 400 });
+    }
+
+    if (!isFirebaseAdminConfigured()) {
+      const updated = demoUpdateLead(uid, leadId, {
+        pipeline_stage: parsed.data.pipeline_stage as
+          | "discovered"
+          | "drafted"
+          | "contacted"
+          | "replied"
+          | "negotiating"
+          | "won"
+          | "lost"
+          | undefined,
+        notes: parsed.data.notes,
+        next_follow_up_at: parsed.data.next_follow_up_at,
+      });
+      if (!updated) {
+        return NextResponse.json({ error: "Lead not found" }, { status: 404 });
+      }
+      return NextResponse.json({ ok: true, ...updated });
     }
 
     const db = getAdminDb();

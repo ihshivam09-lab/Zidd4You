@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getAdminDb } from "@/lib/firebase/admin";
+import { demoGetDashboard } from "@/lib/demo-store";
+import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { resolveRequestUser } from "@/lib/request-user";
 import { formatLocalDate } from "@/lib/roadmap-generator";
 import { ensureTodayDailyLog } from "@/lib/rollover-service";
@@ -8,6 +9,16 @@ import { redactSecrets } from "@/lib/security";
 export async function POST(request: NextRequest) {
   try {
     const { uid } = await resolveRequestUser(request);
+
+    if (!isFirebaseAdminConfigured()) {
+      const dash = demoGetDashboard(uid);
+      return NextResponse.json({
+        ok: true,
+        rolledOver: false,
+        todayLog: dash.needsOnboarding ? null : dash.todayLog,
+      });
+    }
+
     const db = getAdminDb();
 
     const userSnap = await db.collection("users").doc(uid).get();

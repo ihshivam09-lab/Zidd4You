@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { generateOutreachAndStaticCreative } from "@/lib/ai/business-assistant";
 import { requireCertifiedGraduate } from "@/lib/business-server";
-import { getAdminDb } from "@/lib/firebase/admin";
+import { demoUpdateLead } from "@/lib/demo-store";
+import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { resolveRequestUser } from "@/lib/request-user";
 import { redactSecrets } from "@/lib/security";
 
@@ -23,6 +24,29 @@ export async function POST(request: NextRequest) {
     const parsed = outreachSchema.safeParse(rawBody);
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid outreach payload" }, { status: 400 });
+    }
+
+    if (!isFirebaseAdminConfigured() && "demoLeads" in gate) {
+      const lead = (gate.demoLeads ?? []).find((l) => l.id === parsed.data.leadId);
+      if (!lead) {
+        return NextResponse.json({ error: "Lead not found" }, { status: 404 });
+      }
+      const generated = await generateOutreachAndStaticCreative({
+        businessName: String(lead.business_name),
+        skillTitle: String(gate.roadmap.skill_title),
+        graduateName: "Shivam",
+        certificateCode: String(gate.portfolio.certificate_code),
+        portfolioUrl: `https://zidd4you.com/u/${String(gate.portfolio.username)}`,
+      });
+      if (parsed.data.approveAndSave) {
+        demoUpdateLead(uid, String(lead.id), { pipeline_stage: "drafted" });
+      }
+      return NextResponse.json({
+        ok: true,
+        saved: parsed.data.approveAndSave,
+        pitchDraft: generated.pitchDraft,
+        staticCreative: generated.staticCreative,
+      });
     }
 
     const db = getAdminDb();
